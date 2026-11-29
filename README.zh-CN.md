@@ -130,19 +130,22 @@ GitHub Actions 会从 Ubuntu runner 安装 Icarus Verilog、Verilator 与 Yosys�
 
 实体上板教学已冻结 **AMD Kria KV260 Vision AI Starter Kit** 为第一套完整 reference board。概念课仍尽量板卡无关，但零基础 Physical Lab 会给出 KV260 的 vendor toolchain preflight、供电、JTAG/UART、target discovery、first bitstream、constraints/I/O、PS/Linux first boot、host↔PL、BRAM、DDR 与 AXI/burst 实操路径。
 
-documentation-first 规范已经进入实现阶段。**LAB-HW-00~10** 已有中英文学生 Notebook 与 `boards/kv260/` support/runtime artifact；LAB-HW-10 已加入第一套 PL→DDR AXI CDMA 教学路径、deterministic contiguous-vs-small/scattered workload、integrity gate 与 two-batch reproducibility oracle。真实 KV260 T-HW evidence 与真实 Vivado LAB-HW-10 full build 仍待执行。
+documentation-first 规范与全套教学实操已贯通至真板验证：**LAB-HW-00~10** 不仅拥有中英文学生 Notebook 与 `boards/kv260/` 板级支持/运行时脚本，还已于 **2026-11-29** 在实体 **AMD Kria KV260（`revB`、`Ubuntu 24.04.2 LTS`、`Vivado 2026.1`）** 完成全量真板实测（含 `LAB-HW-08` 4 神经元 PL 脉冲重放、`LAB-HW-09` 64 MiB DDR 校验，以及 `LAB-HW-10` `AXI CDMA` → `S_AXI_HP0_FPD` 连续 `~1040 MiB/s` vs 分散 `~4.3 MiB/s ≈ 240×` 实测）；仓库同时合入了真板验证出的两项关键工程修复（`package_xmutil_app.py` Ubuntu 24.04 DFX 加载路径与 32 位对齐 `ctypes.c_uint32` MMIO 访问）。
 
 先看：
 
 - [KV260 参考硬件平台](docs/zh/KV260_REFERENCE_PLATFORM.md)
+- [Vivado 2026.1 Ubuntu 安装说明](docs/zh/VIVADO_2026_1_UBUNTU_SETUP.md)
+- [KV260 u-dma-buf 配置说明](docs/zh/KV260_UDMABUF_SETUP.md)
 - [实体 FPGA 实验教学规范](docs/zh/PHYSICAL_FPGA_LABS.md)
 - [实体 FPGA Lab Notebook](labs/README.zh-CN.md)
+- [KV260 板级支持层](boards/kv260/README.zh-CN.md)
 
 注意：第 6–13 课的 OSS CAD Suite 与后续 KV260 的 AMD Vivado/platform toolchain 是两层不同工具链。
 
 ## 从这里开始学
 
-当前可执行课程位于 [`lessons/`](lessons/README.md)：
+当前可执行课程位于 [`lessons/`](lessons/README.zh-CN.md)：
 
 1. [从膜电位到一个最小计算神经元](lessons/zh/01_membrane_to_lif.ipynb)
 2. [数字硬件怎样保存 0.22？](lessons/zh/02_float_to_fixed.ipynb)
@@ -169,6 +172,10 @@ documentation-first 规范已经进入实现阶段。**LAB-HW-00~10** 已有中�
 23. [三种机器做同一个实验](lessons/zh/23_cpu_gpu_fpga_benchmark.ipynb)
 
 对应的独立作业册位于 [`exercises/`](exercises/README.zh-CN.md)。Python 作业使用 Jupyter Notebook，自动检查由外部 grader 执行；作业页面不直接展示判题 `assert` 或具体测试向量。
+
+### 配套中文非虚构专著研究母稿（`book/`）
+
+面向跨学科读者的全书文稿与出版前核查档案位于 [`book/README.md`](book/README.md)（共 18 份有序正文与附录章节、15 幅内嵌 SVG 图表，并在 `book/07_publish/` 提供可复现的 EPUB3 与整本 Markdown 审稿合并版）。
 
 ### NotebookLM 公开课程笔记本
 
@@ -217,9 +224,14 @@ documentation-first 规范已经进入实现阶段。**LAB-HW-00~10** 已有中�
 | [教学路径](docs/zh/LEARNING_PATH.md) | [Learning Architecture](docs/en/LEARNING_PATH.md) |
 | [初学者术语表](docs/zh/GLOSSARY.md) | [Beginner Glossary](docs/en/GLOSSARY.md) |
 | [作业 Notebook 设计](docs/zh/EXERCISE_DESIGN.md) | [Exercise Notebook Design](docs/en/EXERCISE_DESIGN.md) |
+| [作业 Notebook 内容审稿](docs/zh/EXERCISE_CONTENT_REVIEW.md) | [Exercise Content Review](docs/en/EXERCISE_CONTENT_REVIEW.md) |
+| [Exercise Notebook 学生视角 Dry Run](docs/zh/EXERCISE_STUDENT_DRY_RUN.md) | [Exercise Student Dry Run](docs/en/EXERCISE_STUDENT_DRY_RUN.md) |
 | [HDL 工具链安装与 Jupyter 启动](docs/zh/HDL_TOOLCHAIN_SETUP.md) | [HDL Toolchain Setup and Jupyter Launch](docs/en/HDL_TOOLCHAIN_SETUP.md) |
+| [Vivado 2026.1 Ubuntu 安装说明](docs/zh/VIVADO_2026_1_UBUNTU_SETUP.md) | [Vivado 2026.1 Ubuntu Setup](docs/en/VIVADO_2026_1_UBUNTU_SETUP.md) |
 | [KV260 参考硬件平台](docs/zh/KV260_REFERENCE_PLATFORM.md) | [KV260 Reference Hardware Platform](docs/en/KV260_REFERENCE_PLATFORM.md) |
+| [KV260 u-dma-buf 配置说明](docs/zh/KV260_UDMABUF_SETUP.md) | [KV260 u-dma-buf Setup](docs/en/KV260_UDMABUF_SETUP.md) |
 | [实体 FPGA 实验教学规范](docs/zh/PHYSICAL_FPGA_LABS.md) | [Physical FPGA Lab Teaching Standard](docs/en/PHYSICAL_FPGA_LABS.md) |
+| [课程逐课自查与修改记录（2026-09-30，仅中文）](docs/zh/LESSON_TEACHING_REVIEW.md) | — |
 
 ### 工程事实文档
 | 中文 | English |
@@ -238,16 +250,16 @@ documentation-first 规范已经进入实现阶段。**LAB-HW-00~10** 已有中�
 
 ## 当前状态
 
-课程教学层目前已经覆盖 **LSN-001~023、对应 Exercise，以及 LAB-HW-00~10**。KV260 reference board、Physical Lab 教学边界、board-support/runtime helper 和 CI contract 都已进入仓库；这意味着学生路线和可执行教学材料已经形成，但**不等于正式 MOD/RMD 产品实现已经全部完成，也不等于真实板验收已经通过**。
+课程教学层现已覆盖 **LSN-001~023、对应 Exercise、中文专著研究母稿（`book/`）以及 LAB-HW-00~10**，并已于 **2026-11-29** 在实体 **AMD Kria KV260**（`revB`、`SMK-K26-XCL2G`、`Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`、`Vivado 2026.1`）完成 **`LAB-HW-00~10` 全流程真板实测通过**。这标志着**教学体系与参考板底层硬件通路已全部打通，但尚未开始正式可扩展全脑模块（`MOD-001~014`）的工程实现**。
 
 当前验证状态：
 
 - Python Exercise/lesson 路径由自动化 student-flow 与 grader 测试保护；
-- Lessons 6–8 / 13 的 generic RTL 路径同时使用 Icarus、Verilator、Yosys 检查，并已在 Ubuntu CI 与 OSS CAD Suite 环境实跑；
-- LAB-HW-00~10 的 notebook/helper/RTL/runtime contract 由 Physical Lab CI 检查；
-- 真实 KV260 T-HW evidence、Vivado 2026.1 tested/supported baseline、LAB-HW-05 受控 image SHA-256，以及 LAB-HW-10 的真实 u-dma-buf/HP0 DDR/AXI CDMA 路径仍待实体 dry-run。
+- Lessons 6–8 / 13 的 generic RTL 路径（`rtl/learning/` 含 `fixed_lif_neuron.sv`）同时使用 Icarus、Verilator、Yosys 检查，并已在 Ubuntu 环境实跑通过；
+- LAB-HW-00~10 的 notebook/helper/RTL/runtime contract 以及书稿一致性审计（`book/00_admin/scripts/audit_manuscript.py`）由自动化测试保护（`pytest`、`check_kv260_rtl_static.sh`）；
+- 在真实 **AMD Kria KV260**（`2026-11-29`）上，已全部实测通过 `LAB-HW-00~10` 的 Vivado 2026.1 比特流构建（正时序余量）、JTAG（`LAB-HW-02~04`）、`package_xmutil_app.py` / `xmutil loadapp` DFX 叠加层加载（`LAB-HW-06~08, 10`）、`ddr_integrity.py`（`64 MiB`）与 `axi_cdma_benchmark.py`（`u-dma-buf v5.5.0` + 32 位对齐 `ctypes.c_uint32` MMIO，连续 `~1040 MiB/s` vs 分散 `~4.3 MiB/s ≈ 240×`），证据留存于 `boards/kv260/evidence/`。云端 CI 仅运行合约检查，不替代实体硬件实测。
 
-RMD-001~003 仍然是**正式产品实现**的语义/数值前置条件。教学路线已经在明确标注的 teaching-artifact 边界下继续推进，所以早期“暂不启动 FPGA 工具链/暂不购买硬件”的阶段性限制已经不再作为当前仓库状态。下一项高优先级工作是完整真实 KV260 教师 dry-run，并把实体结果回写到 TDD/TRACE 与 reference-platform 文档。
+RMD-001~003 仍然是**正式产品实现**的语义/数值前置条件。随着教学主干与 KV260 硬件基座全面贯通，下一阶段的重点工程里程碑是落地正式可扩展全脑核心（`MOD-001~014`）：构建约 16.7 万（166.7K）神经元真实 MaleCNS 连接组二进制镜像、可扩展时间复用定点 LIF 神经元阵列，以及面向 DDR 的稀疏突触突发预取流水线。
 
 ## 许可证
 

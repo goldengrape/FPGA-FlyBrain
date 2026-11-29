@@ -16,10 +16,10 @@ physical-memory poking tool.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import mmap
 import os
-import struct
 from pathlib import Path
 from typing import Protocol
 
@@ -73,7 +73,7 @@ class DevMemTransport:
                 f"frozen MMIO base 0x{MMIO_BASE:x} must be page aligned "
                 f"for page size 0x{mmap.PAGESIZE:x}"
             )
-        self._fd = os.open(device, os.O_RDWR | os.O_SYNC)
+        self._fd = os.open(device, os.O_RDWR | getattr(os, "O_SYNC", 0))
         try:
             self._map = mmap.mmap(
                 self._fd,
@@ -87,10 +87,18 @@ class DevMemTransport:
             raise
 
     def write32(self, offset: int, value: int) -> None:
-        struct.pack_into("<I", self._map, offset, value & 0xFFFFFFFF)
+        reg = ctypes.c_uint32.from_buffer(self._map, offset)
+        try:
+            reg.value = value & 0xFFFFFFFF
+        finally:
+            del reg
 
     def read32(self, offset: int) -> int:
-        return struct.unpack_from("<I", self._map, offset)[0]
+        reg = ctypes.c_uint32.from_buffer(self._map, offset)
+        try:
+            return int(reg.value)
+        finally:
+            del reg
 
     def close(self) -> None:
         self._map.close()

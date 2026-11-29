@@ -22,6 +22,7 @@ This is a reference sheet, not a substitute for first-use explanations in the le
 | RAM | Random-Access Memory | Storage with many addressable locations that can be read and written by address. |
 | FIFO | First-In, First-Out queue | A queue in which the earliest arriving item leaves first; useful for spike/event buffering. |
 | RTL | Register-Transfer Level | A hardware-design level that describes what registers store and how data moves and is transformed between registers across clock cycles. |
+| DUT | Design Under Test | The hardware module or subsystem instantiated inside a testbench to receive stimuli and have its outputs checked. |
 | HDL | Hardware Description Language | A class of languages used to describe digital hardware structure and behavior. |
 | SystemVerilog | SystemVerilog | The hardware design and verification language planned for this project. |
 | testbench | testbench | Simulation code that drives inputs into a hardware module and checks its outputs. |
@@ -38,6 +39,8 @@ This is a reference sheet, not a substitute for first-use explanations in the le
 | memory hierarchy | memory hierarchy | A view of registers, on-chip RAM, external memory, and other storage levels with different capacity, distance, and access cost. |
 | development board | development board | An experiment platform that surrounds an FPGA with power, clocks, reset, I/O, configuration paths, and common peripherals. |
 | host | host | The software/control side that exchanges data with FPGA programmable logic through a platform communication path. |
+| MMIO | Memory-Mapped I/O | Exposing hardware control registers or buffers within the processor address space so software communicates with programmable logic by reading or writing fixed addresses. |
+| DMA | Direct Memory Access | Bulk data movement between external memory and programmable logic or peripherals performed by a hardware engine without word-by-word CPU copying. |
 | PL | programmable logic | The FPGA region configured by a bitstream into concrete hardware datapaths and control logic. |
 | DDR | Double Data Rate Synchronous Dynamic Random-Access Memory (DDR SDRAM) | Large external memory commonly found on FPGA boards; it offers much more capacity than on-chip memory but has different access costs and behavior. |
 | burst | burst | A contiguous batch of adjacent data transfers that can amortize fixed startup cost. |
@@ -48,7 +51,7 @@ This is a reference sheet, not a substitute for first-use explanations in the le
 | CPU | Central Processing Unit | A general-purpose processor optimized for flexible instruction execution and complex control flow. |
 | GPU | Graphics Processing Unit | A highly parallel processor especially effective for large amounts of regular numerical work. |
 | SoC | System on Chip | A chip that integrates multiple system functions such as processors, memory interfaces, and peripherals. |
-| BRAM | Block RAM | Dedicated on-chip memory blocks inside an FPGA. |
+| BRAM | Block RAM | Dedicated on-chip memory blocks inside an FPGA; native reads are synchronous (register-sampled on the clock edge, introducing a 1-clock-cycle read latency). |
 | URAM | UltraRAM | Larger on-chip memory blocks available in some FPGA families. |
 | CSR | Compressed Sparse Row | A compact data structure for sparse matrices/graphs; later it can represent synaptic connectivity. |
 | CI | Continuous Integration | An engineering workflow that automatically runs tests and checks after code changes. |

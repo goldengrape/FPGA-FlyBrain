@@ -33,7 +33,7 @@ The development host (the computer running Vivado and holding the repository) an
 | LAB-HW-09 | [DDR integrity](en/09_ddr_integrity.ipynb) | [DDR integrity / 第一次真实读写外部内存](zh/09_ddr_integrity.ipynb) | KV260 PS/Linux + LAB-HW-05 operational path; course sequence after LAB-HW-08 |
 | LAB-HW-10 | [AXI / burst measurement](en/10_axi_burst_measurement.ipynb) | [AXI / burst measurement / 真实 PL→DDR 测量](zh/10_axi_burst_measurement.ipynb) | KV260 + LAB-HW-09 integrity PASS + [Ubuntu/u-dma-buf prerequisite](../docs/en/KV260_UDMABUF_SETUP.md) PASS |
 
-**LAB-HW-00~10 now have implemented prose and CI contracts.** LAB-HW-10 adds the first PL→DDR AXI CDMA workload comparison with integrity and reproducibility gates. Physical PASS still requires real-board T-HW evidence.
+**LAB-HW-00~10 now have implemented prose, CI contracts, and a full real-KV260 physical verification pass (`2026-11-29`, `ZynqMP KV260 revB`, `Ubuntu 24.04.2 LTS`, `Vivado 2026.1`).** For Linux-active `LAB-HW-06/07/08/10`, package Vivado `.bit` outputs with `boards/kv260/scripts/package_xmutil_app.py` and load via `xmutil loadapp` (bare JTAG `program_bitstream.tcl` is for pre-Linux `LAB-HW-03/04`), and retain real-board T-HW evidence per lab.
 
 ## Evidence rule
 

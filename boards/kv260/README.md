@@ -1,5 +1,7 @@
 # KV260 board-support layer
 
+[简体中文](README.zh-CN.md) | [Repository Home](../../README.md)
+
 This directory contains the board-specific support used by the FPGA-FlyBrain Physical Lab track for the **AMD Kria KV260 Vision AI Starter Kit**.
 
 The FlyBrain core remains board-independent. KV260 connector names, Vivado board definitions, JTAG/UART handling, constraints, and later PS/PL runtime integration belong here.
@@ -26,18 +28,27 @@ The board-support layer now implements **LAB-HW-00~10**:
 - `runtime/ddr_integrity.py` — LAB-HW-09 fixed 64 MiB OS-managed external-memory integrity checker and host-path timing observer;
 - `runtime/udmabuf_source.json` + `runtime/preflight_udmabuf.py` — LAB-HW-09→10 pinned u-dma-buf source identity plus Ubuntu/runtime prerequisite checker;
 - `scripts/build_lab10_axi_cdma.tcl` + `runtime/axi_cdma_benchmark.py` — LAB-HW-10 AXI CDMA → `S_AXI_HP0_FPD` DDR build contract and end-to-end benchmark checker;
-- `scripts/program_bitstream.tcl` — shared direct-JTAG programming helper;
+- `scripts/program_bitstream.tcl` — shared direct-JTAG programming helper (used for pre-Linux LAB-HW-03/04);
+- `scripts/package_xmutil_app.py` — packages Vivado `.bit` files into `.bit.bin` + `.dtbo` (`fpga_full` / `afi0` / `clocking0`) + `shell.json` + `install_on_kv260.sh` for Ubuntu 24.04 `xmutil loadapp` (used for LAB-HW-06/07/08/10);
 - `evidence/manifest.example.json` — T-HW-011 evidence checklist/template.
 
 LAB-HW-10 now implements a teaching PL→DDR AXI CDMA measurement path with a u-dma-buf/O_SYNC buffer contract and two fixed transaction patterns. It remains a board-specific benchmark harness and does not freeze the formal DDR-backed synapse store, production host interface, coherent DMA API, or peak-DDR performance claim.
 
-## Authoring baseline
+## Authoring baseline and physical verification status
 
-The current lab prose selects **Vivado 2026.1** as the **authoring candidate baseline**. The preflight script rejects another release during this batch so documentation and scripts do not silently drift.
+The current lab suite uses **Vivado 2026.1** as the baseline toolchain. On **2026-11-29**, a full real-KV260 physical verification run (`boards/kv260/evidence/run-2026-11-29/`) passed **LAB-HW-00~10** on `ZynqMP KV260 revB` (`SMK-K26-XCL2G`, `Ubuntu 24.04.2 LTS`, `6.8.0-1015-xilinx aarch64`, `Vivado 2026.1`):
 
-This is not yet a declaration that Vivado 2026.1 is the physically validated course-support baseline. That promotion requires a real-KV260 dry run and retained evidence.
+- **LAB-HW-00 / 02 / 03 / 04**: `check_vivado.tcl`, `detect_target.tcl`, `LAB-HW-03` clockless build + JTAG program, and `LAB-HW-04` clocked build (`+8.762 ns` setup / `+0.066 ns` hold) + U-Boot JTAG program all passed.
+- **LAB-HW-05**: Ubuntu Server 24.04 LTS booted cleanly over UART/SSH (`K26-BootFW-01.02`, `k26-starter-kits` active initially).
+- **LAB-HW-06 / 07 / 08 (via `xmutil loadapp` DFX overlay)**: `loopback_mmio.py` (`SAMPLE_COUNT=12`), `state_bram_mmio.py` (`CHECKED_READS=14`), and `small_replay_mmio.py` (`OBSERVED_SPIKES=0,1,2,3`, `DIFFERENTIAL=PASS`) all passed with positive Vivado timing slacks.
+- **LAB-HW-09**: `ddr_integrity.py --physical` passed `64 MiB` SHA-256 verification (`HOST_PATH_WRITE_MIB_PER_S=3271.077`, `HOST_PATH_READ_MIB_PER_S=1825.483`).
+- **LAB-HW-10**: `u-dma-buf v5.5.0` (`4 MiB` at `0x44c00000`, `sync_mode=1`) and `axi_cdma_benchmark.py --physical` passed `INTEGRITY=PASS` and `MEASUREMENT_STABLE=1` via `flybrain-lab10` (`contiguous` `1046.051` / `1044.740 MiB/s` vs `scattered` `4.356` / `4.352 MiB/s`, `240.08×` end-to-end median ratio).
 
-This repository has not yet recorded a real-KV260 physical PASS for LAB-HW-00~10. Cloud CI validates notebook/helper/RTL/runtime/build contracts only and must not be interpreted as physical T-HW evidence or a real Vivado LAB-HW-10 full-build PASS.
+Two hardware-verified rules govern runtime deployment on KV260 Ubuntu 24.04:
+1. **Use `package_xmutil_app.py` + `xmutil loadapp` for LAB-HW-06/07/08/10** while Linux is running (`program_bitstream.tcl` over bare JTAG is for pre-Linux LAB-HW-03/04; on running Ubuntu 24.04, bare JTAG disrupts `k26-starter-kits` or leaves `pl0_ref` `enable_count=0` and PS-PL isolation closed, while raw configfs writes trigger a kernel BUG in `cma_heap_attach`).
+2. **Use aligned 32-bit `ctypes.c_uint32.from_buffer` MMIO accesses on ARM64 `/dev/mem` (`O_SYNC`)** rather than `struct.pack_into` / `struct.unpack_from` (which can emit byte-wise accesses that break `HAS_WSTRB=0` AXI4-Lite slaves such as `axi_cdma` and cause `CDMASR=0x00005012` `DMAIntErr`).
+
+Cloud CI validates notebook/helper/RTL/runtime/build contracts only and is not a substitute for local Vivado or KV260 hardware runs. Formal brain modules `MOD-001~014` remain unimplemented.
 
 ## LAB-HW-00
 
@@ -115,7 +126,8 @@ vivado -mode batch -nojournal \
 
 Clock/reset contract:
 
-- clock: PS `pl_clk0` (nominal 100 MHz);
+- clock: PS `pl_clk0` (nominal 100 MHz; active once PS boot firmware/FSBL initializes the PS clocking subsystem, including on Linux runtime boots from LAB-HW-05 onward);
+- unused PS master interfaces disabled in Vivado BD (`CONFIG.PSU__USE__M_AXI_GP0 {0}` and `CONFIG.PSU__USE__M_AXI_GP1 {0}`) so `validate_bd_design` has no unconnected HPM clocks;
 - platform reset source: PS `pl_resetn0`;
 - design-local reset: `proc_sys_reset/peripheral_aresetn` → `kv260_blink_core.resetn`;
 - SW2 remains a SOM-level hard reset and is not the module reset wire;
@@ -152,19 +164,15 @@ vivado -mode batch -nojournal \
   -source boards/kv260/scripts/build_lab06_loopback.tcl
 ```
 
-With LAB-HW-05 Linux already running, unload an active Kria application firmware if one is present:
+With LAB-HW-05 Linux already running, do **not** use bare JTAG `program_bitstream.tcl` (which is for pre-Linux LAB-HW-03/04). Package the `.bit` into an `xmutil` DFX overlay (`.bit.bin` + `.dtbo` enabling `pl0_ref` and `axi:afi0` + `shell.json`) and load it on the runtime host:
 
 ```bash
-sudo xmutil unloadapp
-```
-
-Then direct-JTAG program the LAB-HW-06 bitstream from the development host:
-
-```bash
-vivado -mode batch -nojournal \
-  -log lab-hw-06-program.log \
-  -source boards/kv260/scripts/program_bitstream.tcl \
-  -tclargs build/kv260/lab-hw-06/kv260_loopback.bit
+python3 boards/kv260/scripts/package_xmutil_app.py \
+  --app-name flybrain-lab06 \
+  --bit build/kv260/lab-hw-06/kv260_loopback.bit \
+  --out-dir /tmp/flybrain-lab06
+# copy /tmp/flybrain-lab06 to the KV260 and run:
+sudo bash /tmp/flybrain-lab06/install_on_kv260.sh
 ```
 
 Frozen hardware path:
@@ -229,7 +237,7 @@ Host oracle without physical hardware:
 python boards/kv260/runtime/state_bram_mmio.py --dry-run
 ```
 
-After programming the LAB-HW-07 bitstream, run on PS/Linux:
+Package and load `flybrain-lab07` via `package_xmutil_app.py` and `install_on_kv260.sh`, then run on PS/Linux (the helper uses aligned 32-bit `ctypes.c_uint32` MMIO accesses):
 
 ```bash
 sudo python3 /tmp/state_bram_mmio.py \
@@ -300,7 +308,7 @@ python boards/kv260/runtime/small_replay_mmio.py \
   --dry-run
 ```
 
-After programming the LAB-HW-08 bitstream, copy the fixture plus the two runtime Python files to PS/Linux and run the same checker with sudo. A physical T-HW-008 PASS requires real-board differential evidence; CI success is not a substitute.
+Package and load `flybrain-lab08` via `package_xmutil_app.py` and `install_on_kv260.sh`, then copy the fixture plus `small_replay_mmio.py` and `lab08_replay_reference.py` to PS/Linux and run the same checker with sudo. A physical T-HW-008 PASS requires real-board differential evidence; CI success is not a substitute.
 
 ## LAB-HW-09
 
@@ -396,7 +404,7 @@ python boards/kv260/runtime/axi_cdma_benchmark.py \
   --json-out /tmp/lab-hw-10-dry-run.json
 ```
 
-Physical runs require a compatible DMA-safe buffer provider and root access for the fixed AXI CDMA control MMIO:
+Package and load the overlay with `package_xmutil_app.py` (`--app-name flybrain-lab10`) and `install_on_kv260.sh` (so `fpga_full`, `afi0` `<4 0>, <5 0>, <14 0x200>`, and `clocking0` `pl0_ref` are configured cleanly), then run the benchmark with root access and aligned 32-bit `ctypes.c_uint32` MMIO control:
 
 ```bash
 sudo python3 /tmp/axi_cdma_benchmark.py \

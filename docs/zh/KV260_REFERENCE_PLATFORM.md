@@ -39,7 +39,8 @@ platform shell isolation
 当前官方资料确认：
 
 - KV260 Starter Kit 由 **K26 SOM + carrier card + thermal solution** 组成；
-- 板卡需要 **12 V / 3 A** 电源，DC 输入为 **J12**；官方说明 starter kit 包装本身不含电源适配器；
+- 板卡需要 **12 V / 3 A** 电源，DC 输入为 **J12**（`5.5 mm × 2.5 mm` 内正外负圆柱形直流插头）；官方说明 starter kit 包装本身不含电源适配器；
+- 上电前须确认 **K26 散热模组与风扇** 已正确安装，操作开发板时落实 **ESD（防静电）** 措施，且严格禁止带电热插拔 **Pmod（J2）** 接口；
 - carrier card 的 **J4** 是集成 FTDI 的 USB 2.0 UART + JTAG 接口；
 - **J3** 是绕过 FTDI 的 direct JTAG 接口；
 - **J11** 是 microSD card interface；
@@ -151,7 +152,9 @@ documentation-first 决策已经推进到 **LAB-HW-00~10** 的实际实现阶段
 - reference target part：`xck26-sfvc784-2LV-c`；
 - LAB-HW-03 board-visible logical output 与 Bank 45 XDC mapping；
 - LAB-HW-04 的 PS `pl_clk0` / `pl_resetn0` clock-reset 教学路径；
-- LAB-HW-03/04/06/07/08/10 使用 direct Vivado/JTAG programming；
+- LAB-HW-03/04 使用 Vivado/JTAG `program_bitstream.tcl`（pre-Linux/U-Boot）；Ubuntu 24.04 运行态下的 LAB-HW-06/07/08/10 使用 `boards/kv260/scripts/package_xmutil_app.py` 打包为 `.bit.bin` + `.dtbo`（含 `fpga_full` `resets`、`axi:afi0` 与 `clocking0` `pl0_ref`）并通过 `sudo xmutil loadapp` 加载，避免裸 JTAG 打断 `k26-starter-kits` 或导致 `pl0_ref` `enable_count=0`，同时避免裸写 configfs 在 `6.8.0-1015-xilinx` 内核触发 `cma_heap_attach` BUG；
+- 2026-11-29 实体 KV260（`ZynqMP KV260 revB` / `SMK-K26-XCL2G` / `Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx` / `Vivado 2026.1`）已实测通过 **LAB-HW-00~10** 全部比特流综合实现（正 setup/hold 时序裕量）与真板运行：`LAB-HW-06` `SAMPLE_COUNT=12`、`LAB-HW-07` `CHECKED_READS=14`、`LAB-HW-08` `OBSERVED_SPIKES=0,1,2,3`（`DIFFERENTIAL=PASS`）、`LAB-HW-09` `64 MiB` SHA-256 核验（写 `3271.077 MiB/s`、读 `1825.483 MiB/s`），以及 `LAB-HW-10`（`u-dma-buf v5.5.0` `4 MiB @ 0x44c00000` `sync_mode=1` + `flybrain-lab10`：连续 `1046.051` / `1044.740 MiB/s` vs 分散 `4.356` / `4.352 MiB/s`，`240.08×`，`INTEGRITY=PASS`、`MEASUREMENT_STABLE=1`）；
+- ARM64 `/dev/mem` (`O_SYNC`) fixed-window 教学 runtime 必须使用单次 32 位对齐 `ctypes.c_uint32.from_buffer` 访问，防止按字节拆分写使 `HAS_WSTRB=0` 的 `axi_cdma` 触发 `CDMASR=0x00005012`；
 - LAB-HW-05 Ubuntu Server 24.04 LTS first-boot/UART path；
 - LAB-HW-06 PS `M_AXI_HPM0_FPD` → AXI GPIO 教学 loopback；
 - LAB-HW-07 4 KiB BRAM teaching state path；
@@ -167,19 +170,14 @@ documentation-first 决策已经推进到 **LAB-HW-00~10** 的实际实现阶段
 - LAB-HW-10 benchmark oracle：每种 pattern 两批，每批 5 warm-up + 20 measured sample；带 byte-integrity gate、raw sample + median/min/max，以及 ≤10% inter-batch median drift；
 - LAB-HW-10 measurement scope：包含 Python register programming/polling 的 end-to-end software-controlled DMA workload，不是 peak-DDR 或 pure AXI bus-efficiency specification measurement。
 
-以下内容**还不能升级成已验证的实体事实**：
+以下内容**仍然属于待冻结或未推广边界**：
 
-- 早期 Bank 45 marker 在真实板上的具体可见 polarity 等细节；
-- Vivado 2026.1 是否可从 authoring candidate 升级为 tested/supported course baseline；
-- LAB-HW-05 Ubuntu archive 的可信 expected SHA-256；
-- 选定 Ubuntu 24.04 image/kernel 在真实 KV260 上是否允许 LAB-HW-06~08/10 的 fixed `/dev/mem` 教学 mapping；
-- 真实 KV260 T-HW-007/008/009/010 physical PASS；
-- 真实 Vivado LAB-HW-08 / LAB-HW-10 full build；
-- course Ubuntu/kernel image 是否具备所需 u-dma-buf buffer/cache contract，以及 physical placement 是否落在第一版 `HP0_DDR_LOW` aperture；
-- LAB-HW-05 boot firmware 是否能在不运行 PS reinitialization 的情况下，让 direct PL JTAG programming 后的 `S_AXI_HP0_FPD` runtime path 可用；
+- 早期 Bank 45 marker 在特定载体卡版本外接测量下的具体极性/引脚电平观测；
+- LAB-HW-05 官方下载源 Ubuntu archive 的全球统一固定 expected SHA-256（不同镜像发布批次回落以本地 `hash_image.py` 核对为准）；
+- 普通云端 CI 仅检查合约，不能替代具体 KV260 硬件环境对 `T-HW-007/008/009/010` 的独立回归；
 - 最终正式 MOD-004~010、正式 DDR-backed synapse store、production DMA/buffer API、coherent-memory strategy 与最终 performance claim。
 
-这些事实只有在真实 KV260 dry run 针对具体 Git commit、适用的 bitstream、software/buffer-provider identity 与 raw evidence 留下 T-HW evidence 后，才能升级为 tested fact。
+所有正式生产能力只有针对具体 Git commit、适用的 bitstream、software/buffer-provider identity 与 raw evidence 独立验证后，才可宣称超越教学切片。
 
 已实现的 board-support code 位于 `boards/kv260/`。FlyBrain core RTL 仍然不得依赖 KV260 connector 名、package pin、Vivado project layout、Linux device path 或 teaching-only AXI CDMA/u-dma-buf 选择。
 

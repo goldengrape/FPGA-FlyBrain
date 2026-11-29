@@ -1,8 +1,8 @@
-# Executable Lessons / 可执行课程
+# Executable Lessons
+
+[简体中文](README.zh-CN.md) | [Repository Home](../README.md)
 
 These Jupyter Notebooks are the **student-facing textbook and laboratory layer** of FPGA FlyBrain. They combine full teaching narrative, runnable experiments, AI-assisted tasks, human checks, and engineering handoffs.
-
-这些 Jupyter Notebook 是 FPGA FlyBrain 的**学生教材与实验界面**。Notebook 里的 Markdown 不是代码之间的说明碎片，而是正式教材正文；代码、图表和实验是教材的一部分。
 
 > Notebooks are not the engineering source of truth. Mature implementations move into the planned `python/` layer, existing `rtl/` / `tb/`, or the appropriate `*/checks/` test layer, and the Notebook later imports/calls those formal modules.
 >

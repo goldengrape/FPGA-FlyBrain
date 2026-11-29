@@ -130,13 +130,16 @@ This runs Icarus self-checking simulation, Verilator lint, Yosys synthesis sanit
 
 The physical teaching path now freezes the **AMD Kria KV260 Vision AI Starter Kit** as the first complete reference board. Concept lessons remain board-neutral where practical, while the zero-experience Physical Lab track will give explicit KV260 steps for vendor-toolchain preflight, power, JTAG/UART, target discovery, first bitstream, constraints/I/O, PS/Linux first boot, host↔PL, BRAM, DDR, and AXI/burst measurement.
 
-The documentation-first design is now being implemented. **LAB-HW-00~10** have bilingual student Notebooks and board-support/runtime artifacts under `boards/kv260/`; LAB-HW-10 adds the first PL→DDR AXI CDMA teaching path, deterministic contiguous-vs-small/scattered workload, integrity gate, and two-batch reproducibility oracle. Real-KV260 T-HW evidence and a real Vivado LAB-HW-10 full build remain pending.
+The documentation-first design is now implemented through the complete teaching track: **LAB-HW-00~10** have bilingual student Notebooks, board-support/runtime artifacts under `boards/kv260/`, and a real-KV260 physical verification pass (`2026-11-29` on `ZynqMP KV260 revB`, `Ubuntu 24.04.2 LTS`, `Vivado 2026.1`), including the 4-neuron PL replay (`LAB-HW-08`), 64 MiB DDR integrity (`LAB-HW-09`), and `AXI CDMA` → `S_AXI_HP0_FPD` measurement (`~1040 MiB/s` contiguous vs `~4.3 MiB/s` scattered ≈ `240×` in `LAB-HW-10`), using `boards/kv260/scripts/package_xmutil_app.py` for Ubuntu 24.04 DFX overlays and aligned 32-bit `ctypes.c_uint32` MMIO.
 
 Read:
 
 - [KV260 Reference Hardware Platform](docs/en/KV260_REFERENCE_PLATFORM.md)
+- [Vivado 2026.1 Ubuntu Setup](docs/en/VIVADO_2026_1_UBUNTU_SETUP.md)
+- [KV260 u-dma-buf Setup](docs/en/KV260_UDMABUF_SETUP.md)
 - [Physical FPGA Lab Teaching Standard](docs/en/PHYSICAL_FPGA_LABS.md)
 - [Physical Lab Notebooks](labs/README.md)
+- [KV260 Board-Support Layer](boards/kv260/README.md)
 
 The OSS CAD Suite used by Lessons 6–13 and the later AMD Vivado/platform toolchain for KV260 are intentionally separate tool layers.
 
@@ -169,6 +172,10 @@ The current executable lessons are in [`lessons/`](lessons/README.md):
 23. [Three machines, one experiment](lessons/en/23_cpu_gpu_fpga_benchmark.ipynb)
 
 The corresponding standalone exercise workbooks are under [`exercises/`](exercises/README.md). Python exercises use Jupyter Notebooks with external graders; grading asserts and concrete test vectors are not displayed directly in the workbook.
+
+### Companion Chinese technical book manuscript (`book/`)
+
+A structured Simplified Chinese non-fiction monograph draft covering the end-to-end journey (*From Membrane Potential to Fly-Brain Silicon*) is maintained under [`book/README.md`](book/README.md) (18 ordered chapters/appendices, inline SVGs, and reproducible EPUB3 / merged-Markdown review builds under `book/07_publish/`).
 
 ### Public NotebookLM course companion
 
@@ -217,9 +224,14 @@ These are the foundational sources currently used or repeatedly referenced by th
 | [Learning Architecture](docs/en/LEARNING_PATH.md) | [教学路径](docs/zh/LEARNING_PATH.md) |
 | [Beginner Glossary](docs/en/GLOSSARY.md) | [初学者术语表](docs/zh/GLOSSARY.md) |
 | [Exercise Notebook Design](docs/en/EXERCISE_DESIGN.md) | [作业 Notebook 设计](docs/zh/EXERCISE_DESIGN.md) |
+| [Exercise Content Review](docs/en/EXERCISE_CONTENT_REVIEW.md) | [作业 Notebook 内容审稿](docs/zh/EXERCISE_CONTENT_REVIEW.md) |
+| [Exercise Student Dry Run](docs/en/EXERCISE_STUDENT_DRY_RUN.md) | [Exercise Notebook 学生视角 Dry Run](docs/zh/EXERCISE_STUDENT_DRY_RUN.md) |
 | [HDL Toolchain Setup and Jupyter Launch](docs/en/HDL_TOOLCHAIN_SETUP.md) | [HDL 工具链安装与 Jupyter 启动](docs/zh/HDL_TOOLCHAIN_SETUP.md) |
+| [Vivado 2026.1 Ubuntu Setup](docs/en/VIVADO_2026_1_UBUNTU_SETUP.md) | [Vivado 2026.1 Ubuntu 安装说明](docs/zh/VIVADO_2026_1_UBUNTU_SETUP.md) |
 | [KV260 Reference Hardware Platform](docs/en/KV260_REFERENCE_PLATFORM.md) | [KV260 参考硬件平台](docs/zh/KV260_REFERENCE_PLATFORM.md) |
+| [KV260 u-dma-buf Setup](docs/en/KV260_UDMABUF_SETUP.md) | [KV260 u-dma-buf 配置说明](docs/zh/KV260_UDMABUF_SETUP.md) |
 | [Physical FPGA Lab Teaching Standard](docs/en/PHYSICAL_FPGA_LABS.md) | [实体 FPGA 实验教学规范](docs/zh/PHYSICAL_FPGA_LABS.md) |
+| *(Chinese historical log only)* | [课程逐课自查与修改记录（2026-09-30）](docs/zh/LESSON_TEACHING_REVIEW.md) |
 
 ### Engineering source documents
 | English | 中文 |
@@ -238,16 +250,16 @@ These are the foundational sources currently used or repeatedly referenced by th
 
 ## Current status
 
-The teaching layer now covers **LSN-001~023, their Exercise paths, and LAB-HW-00~10**. The KV260 reference board, Physical-Lab boundaries, board-support/runtime helpers, and CI contracts are all present in the repository. This means the learner path and executable teaching materials are established, but it **does not mean every formal MOD/RMD product implementation is complete, and it does not mean real-board acceptance has passed**.
+The teaching track now covers **LSN-001~023, their Exercise paths, the Chinese monograph draft (`book/`), and LAB-HW-00~10**, and has passed **real-KV260 physical verification (`LAB-HW-00~10`)** on `2026-11-29` (`ZynqMP KV260 revB`, `SMK-K26-XCL2G`, `Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`, `Vivado 2026.1`). This **completes the teaching curriculum and its physical hardware bring-up**, while **formal scalable production brain modules (`MOD-001~014`) remain unimplemented**.
 
 Current verification state:
 
 - Python Exercise/lesson paths are protected by automated student-flow and grader tests;
-- the generic RTL path for Lessons 6–8 / 13 is checked with Icarus, Verilator, and Yosys and has been exercised in both Ubuntu CI and OSS CAD Suite environments;
-- LAB-HW-00~10 notebook/helper/RTL/runtime contracts are checked by Physical Lab CI;
-- real-KV260 T-HW evidence, promotion of Vivado 2026.1 to a tested/supported baseline, a controlled LAB-HW-05 image SHA-256, and the real LAB-HW-10 u-dma-buf/HP0 DDR/AXI CDMA path remain pending physical dry runs.
+- the generic RTL path (`rtl/learning/` including `fixed_lif_neuron.sv`) for Lessons 6–8 / 13 is checked with Icarus, Verilator, and Yosys and has been exercised in both Ubuntu CI and OSS CAD Suite environments;
+- LAB-HW-00~10 notebook/helper/RTL/runtime contracts and book manuscript audits (`book/00_admin/scripts/audit_manuscript.py`) are checked automatically (`pytest`, `check_kv260_rtl_static.sh`);
+- on a real **AMD Kria KV260** (`2026-11-29`), all **LAB-HW-00~10** Vivado 2026.1 builds (positive timing slack), JTAG (`LAB-HW-02~04`), Ubuntu 24.04 DFX overlays via `package_xmutil_app.py` / `xmutil loadapp` (`LAB-HW-06~08, 10`), `ddr_integrity.py` (`64 MiB`), and `axi_cdma_benchmark.py` (`u-dma-buf v5.5.0`, aligned 32-bit `ctypes.c_uint32` MMIO, `~1040 vs ~4.3 MiB/s ≈ 240×`) passed with retained evidence (`boards/kv260/evidence/`). Cloud CI checks contracts only and does not substitute for local hardware runs.
 
-RMD-001~003 remain semantic/numeric prerequisites for the **formal product implementation**. The teaching track has already progressed within explicitly marked teaching-artifact boundaries, so the early instruction to defer the FPGA toolchain/hardware no longer describes the current repository. The next high-priority step is a complete real-KV260 instructor dry run, with physical results written back into TDD/TRACE and the reference-platform documentation.
+RMD-001~003 remain semantic/numeric prerequisites for the **formal product implementation**. Now that the physical KV260 substrate and teaching track are verified end-to-end, the next major engineering milestone is implementing the formal scalable modules (`MOD-001~014`): the MaleCNS ~166.7K-neuron binary connectome image, scalable time-multiplexed fixed-point LIF array, and DDR-backed sparse synapse prefetch pipeline.
 
 ## License
 

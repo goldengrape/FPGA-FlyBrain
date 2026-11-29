@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - "lessons/zh/*.ipynb"
-      - "lessons/zh/*homework.md"
       - "exercises/**"
       - ".github/workflows/export-course-pdf.yml"
   pull_request:

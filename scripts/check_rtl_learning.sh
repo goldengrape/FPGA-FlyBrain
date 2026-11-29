@@ -4,6 +4,10 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="${RTL_LEARNING_BUILD_DIR:-${ROOT_DIR}/build/rtl-learning}"
 
+if ! command -v iverilog >/dev/null 2>&1 && [[ -d "${HOME}/oss-cad-suite/bin" ]]; then
+    export PATH="${HOME}/oss-cad-suite/bin:${PATH}"
+fi
+
 require_tool() {
     local tool="$1"
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -97,6 +101,18 @@ verilator --lint-only --timing -Wall -Wno-TIMESCALEMOD \
 echo
 echo "== Lesson 8: Yosys synthesis sanity =="
 yosys -q -p "read_verilog -sv ${ROOT_DIR}/rtl/learning/tutorial_if_neuron.sv; hierarchy -check -top tutorial_if_neuron; proc; opt; check"
+
+echo
+echo "== Fixed-point Q8.8 LIF extension: Icarus + Verilator + Yosys =="
+iverilog -g2012 \
+    -o "${BUILD_DIR}/lesson08/fixed_lif_neuron.vvp" \
+    "${ROOT_DIR}/rtl/learning/fixed_lif_neuron.sv" \
+    "${ROOT_DIR}/tb/learning/fixed_lif_neuron_tb.sv"
+vvp "${BUILD_DIR}/lesson08/fixed_lif_neuron.vvp"
+verilator --lint-only --timing -Wall -Wno-TIMESCALEMOD \
+    "${ROOT_DIR}/rtl/learning/fixed_lif_neuron.sv" \
+    "${ROOT_DIR}/tb/learning/fixed_lif_neuron_tb.sv"
+yosys -q -p "read_verilog -sv ${ROOT_DIR}/rtl/learning/fixed_lif_neuron.sv; hierarchy -check -top fixed_lif_neuron; proc; opt; check"
 
 echo
 echo "PASS: all RTL learning checks completed successfully."

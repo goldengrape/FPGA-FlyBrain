@@ -33,7 +33,7 @@ development host（运行 Vivado/clone 仓库的电脑）与 runtime host（KV26
 | LAB-HW-09 | [DDR integrity / 第一次真实读写外部内存](zh/09_ddr_integrity.ipynb) | [DDR integrity](en/09_ddr_integrity.ipynb) | KV260 PS/Linux + LAB-HW-05 operational path；课程顺序在 LAB-HW-08 之后 |
 | LAB-HW-10 | [AXI / burst measurement / 真实 PL→DDR 测量](zh/10_axi_burst_measurement.ipynb) | [AXI / burst measurement](en/10_axi_burst_measurement.ipynb) | KV260 + LAB-HW-09 integrity PASS + [Ubuntu/u-dma-buf prerequisite](../docs/zh/KV260_UDMABUF_SETUP.md) PASS |
 
-**LAB-HW-00~10 的教材与 CI contract 已实现。** LAB-HW-10 加入第一套 PL→DDR AXI CDMA workload comparison，并带 integrity 与 reproducibility gate；真实 PASS 仍必须来自实体板 T-HW evidence。
+**LAB-HW-00~10 的双语教材、CI contract 与实体 KV260 真板实测（`2026-11-29`，`ZynqMP KV260 revB` / `Ubuntu 24.04.2 LTS` / `Vivado 2026.1`）均已跑通。**在 Ubuntu 运行态下的 `LAB-HW-06/07/08/10` 请使用 `boards/kv260/scripts/package_xmutil_app.py` 打包并通过 `xmutil loadapp` 加载（裸 JTAG `program_bitstream.tcl` 仅用于 pre-Linux `LAB-HW-03/04`），并按 `T-HW-*` 保留真实板实测证据。
 
 ## Evidence 规则
 

@@ -22,6 +22,7 @@
 | RAM | 随机存取存储器（Random-Access Memory） | 通过地址读写许多数据位置的存储结构。 |
 | FIFO | 先进先出队列（First-In, First-Out） | 最先进入的数据最先离开的队列，适合给 spike/event 排队。 |
 | RTL | 寄存器传输级（Register-Transfer Level） | 描述“寄存器里保存什么、寄存器之间每个时钟周期如何传递和计算数据”的硬件设计层次。 |
+| DUT | 被测设计（Design Under Test） | 在 testbench 中被实例化并施加刺激信号以接受正确性检验的硬件模块或系统。 |
 | HDL | 硬件描述语言（Hardware Description Language） | 用来描述数字硬件结构和行为的语言类别。 |
 | SystemVerilog | SystemVerilog | 本项目计划使用的硬件描述与验证语言。 |
 | testbench | 测试平台 | 在仿真中给硬件模块输入刺激、检查输出是否正确的测试代码。 |
@@ -38,6 +39,8 @@
 | memory hierarchy | 内存层次（memory hierarchy） | 把寄存器、片上 RAM、外部内存等不同容量、距离和访问成本的存储层次组织起来看待。 |
 | development board | 开发板（development board） | 围绕 FPGA 芯片提供供电、clock、reset、I/O、配置路径和常用外设的实验平台。 |
 | host | 主机（host） | 运行实验控制、文件、网络或管理软件的一侧，与 FPGA/PL 通过平台通信路径交换数据。 |
+| MMIO | 内存映射输入输出（Memory-Mapped I/O） | 把硬件控制寄存器或缓冲区映射到处理器地址空间，软件通过读写固定物理/虚拟地址与可编程逻辑通信。 |
+| DMA | 直接内存访问（Direct Memory Access） | 由专用硬件引擎在外部内存与外设/PL 之间直接批量搬运数据，而不由 CPU 逐字拷贝的机制。 |
 | PL | 可编程逻辑（programmable logic） | 由 bitstream 配置成具体硬件数据路径和控制逻辑的可编程区域。 |
 | DDR | 双倍数据速率同步动态随机存储器（Double Data Rate Synchronous Dynamic Random-Access Memory, DDR SDRAM） | FPGA 板上常见的大容量外部内存；容量大，但访问方式和片上存储不同。 |
 | burst | 突发传输（burst） | 把多个相邻数据组织成一段连续批量传输，以减少固定启动成本被重复支付的次数。 |
@@ -48,7 +51,7 @@
 | CPU | 中央处理器（Central Processing Unit） | 通用处理器，擅长灵活执行指令和控制复杂程序流程。 |
 | GPU | 图形处理器（Graphics Processing Unit） | 高度并行的处理器，尤其擅长大量规则的数值运算。 |
 | SoC | 片上系统（System on Chip） | 在一颗芯片里集成处理器、内存接口、外设等多种系统功能。 |
-| BRAM | 块随机存取存储器（Block RAM） | FPGA 芯片内部专门用于存储数据的片上内存块。 |
+| BRAM | 块随机存取存储器（Block RAM） | FPGA 芯片内部专门用于存储数据的片上内存块；其原生读操作为同步读（通常在地址有效后的下一个时钟上升沿输出数据，具 1 周期读延迟）。 |
 | URAM | 超级随机存取存储器（UltraRAM） | 部分 FPGA 中容量更大的片上存储块。 |
 | CSR | 压缩稀疏行（Compressed Sparse Row） | 一种高效存储稀疏矩阵/图连接的数据结构；本项目后期可用于表示突触连接。 |
 | CI | 持续集成（Continuous Integration） | 每次代码变化后自动运行测试和检查的工程流程。 |

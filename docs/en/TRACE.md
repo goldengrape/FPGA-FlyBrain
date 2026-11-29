@@ -21,6 +21,15 @@ Link user needs → functional requirements → design parameters → teaching a
 | U7 Learn Axiomatic Design and traceability | PFR2/PFR3 | PDP2/PDP3 | docs/ + lessons/ + exercises/ + CI checks | trace checks + checkpoints | all |
 | U8 Become able to enter AI-hardware work | FR2~FR8 + PFR1~4 | DP2~DP8 + PDP1~4 | full learning + engineering system | T-016 + P-001~008 + explanation | 003A~028 |
 
+### 2.1 Accepted Couplings (AC-001~005)
+| ID | Coupling source (`ADD.md §7`) | Involved modules / paths | Mitigation & verification |
+|---|---|---|---|
+| `AC-001` | Neural timestep vs hardware event scheduling granularity (DP2/DP3/DP5) | `MOD-003`, `MOD-004`, `MOD-007` | Freeze time-granularity contract and verify via `T-012`/`T-013` |
+| `AC-002` | DDR memory layout vs AXI burst efficiency (DP4/DP6) | `MOD-009`, `MOD-010`, `MOD-014` | Isolate layout behind `synapse_stream` and verify via `T-HW-009`/`T-HW-010` |
+| `AC-003` | Quantization accuracy vs spike timing and closed-loop behavior (DP2/DP7/DP8) | `MOD-002`, `MOD-003`, `MOD-011` | `L2` fixed-point oracle + `fixed_lif_neuron` teaching bridge and `T-006` saturation check |
+| `AC-004` | Throughput optimization vs latency and area trade-offs (DP3/DP5/DP6) | `MOD-004`, `MOD-005`, `MOD-008`, `MOD-010` | Track clock, area, latency, and power together under `P-001`–`P-008` |
+| `AC-005` | Closed-loop latency vs environment-interaction dynamics (DP5/DP6/DP8) | `MOD-010`, `MOD-012`, `MOD-013` | Calibrate closed-loop period boundaries and deterministic replay under `T-016` |
+
 ## 3. Teaching-artifact traceability
 | Lesson | Primary objective | FR / PFR | Test / Check | RMD | Notebook |
 |---|---|---|---|---|---|
@@ -30,8 +39,8 @@ Link user needs → functional requirements → design parameters → teaching a
 | LSN-004 | Build intuition for registers, clocks, combinational and sequential logic | PFR1; prepares FR2/DP2 | explanation checkpoint | RMD-003A | `lessons/en/04_state_and_clock.ipynb` |
 | LSN-005 | Build minimal Boolean decisions | PFR1; prepares FR2/DP2 | `exercises/en/05_logic_building_blocks.ipynb` (grader: `exercises/grader/lesson05.py`) + Human Check | RMD-003A | `lessons/en/05_logic_building_blocks.ipynb` |
 | LSN-006 | Understand RTL/HDL/SystemVerilog/module/port | PFR1; prepares FR2/DP2 | `exercises/en/06_what_is_rtl.ipynb` (grader: `exercises/grader/lesson06.py`) + compile-only RTL check + Human Check | prepares RMD-004 | `lessons/en/06_what_is_rtl.ipynb` |
-| LSN-007 | Known neuron contract → combinational + sequential RTL | FR2/DP2 + PFR4 | `exercises/en/07_first_rtl_neuron.ipynb` (grader: `exercises/grader/lesson07.py`) + RTL review + Human Check | RMD-004 teaching precursor | `lessons/en/07_first_rtl_neuron.ipynb` |
-| LSN-008 | Verify RTL with testbench/waveform/simulation | PFR4/PDP4 | `exercises/en/08_testbench_waveform_simulation.ipynb` (grader: `exercises/grader/lesson08.py`) + self-checking testbench/VCD + Human Check | RMD-005/005A | `lessons/en/08_testbench_waveform_simulation.ipynb` |
+| LSN-007 | Known neuron contract → combinational + sequential RTL | FR2/DP2 + PFR4 | `exercises/en/07_first_rtl_neuron.ipynb` (grader: `exercises/grader/lesson07.py`) + RTL review (`rtl/learning/tutorial_if_neuron.sv` plus fixed-point shift-decay saturating teaching bridge `rtl/learning/fixed_lif_neuron.sv`, without declaring `MOD-003` complete) + Human Check | RMD-004 teaching precursor | `lessons/en/07_first_rtl_neuron.ipynb` |
+| LSN-008 | Verify RTL with testbench/waveform/simulation | PFR4/PDP4 | `exercises/en/08_testbench_waveform_simulation.ipynb` (grader: `exercises/grader/lesson08.py`) + self-checking testbench/VCD (`tb/learning/*_tb.sv` incl. `fixed_lif_neuron_tb.sv`) + Human Check | RMD-005/005A | `lessons/en/08_testbench_waveform_simulation.ipynb` |
 | LSN-009 | Understand how one physical engine time-multiplexes many virtual neuron states | FR3/DP3 + PFR1 | `exercises/en/09_time_multiplex_many_neurons.ipynb` (grader: `exercises/grader/lesson09.py`) + Human Check | RMD-006/007 teaching precursor | `lessons/en/09_time_multiplex_many_neurons.ipynb` |
 | LSN-010 | Understand bounded-FIFO ordering and backpressure | FR4/DP4 + PFR4 | `exercises/en/10_spike_fifo_backpressure.ipynb` (grader: `exercises/grader/lesson10.py`); prepares T-007/008 | RMD-007A/009 teaching precursor | `lessons/en/10_spike_fifo_backpressure.ipynb` |
 | LSN-011 | Locate exact real synapse ranges with a sparse source index | FR4/DP4 + PFR4 | `exercises/en/11_sparse_synapse_lookup.ipynb` (grader: `exercises/grader/lesson11.py`); prepares T-009 | RMD-008 | `lessons/en/11_sparse_synapse_lookup.ipynb` |
@@ -187,7 +196,7 @@ Change routing:
 - LSN-009~012: third bilingual lesson block established; Python teaching models do not declare MOD-004~009 complete
 - LSN-013~018: fourth bilingual lesson block established; concept Notebooks do not declare the physical-platform implementation complete
 - Reference board: **AMD Kria KV260 Vision AI Starter Kit** is frozen
-- LAB-HW-00~10: Physical Lab teaching structure, RMD mappings, and T-HW oracles are frozen; **LAB-HW-00~10** now have bilingual Notebooks and CI contract checks; LAB-HW-10 adds the first PL→DDR AXI CDMA teaching path, DMA-buffer preflight, deterministic contiguous-vs-small/scattered workload, integrity gates, and two-batch stability oracle. No real-KV260 T-HW-010 physical pass or real Vivado LAB-HW-10 full build is claimed
+- LAB-HW-00~10: Physical Lab teaching structure, RMD mappings, and T-HW oracles are frozen with bilingual Notebooks and CI contract checks, and the full **LAB-HW-00~10** flow (including real Vivado builds, Ubuntu 24.04 `xmutil loadapp` via `package_xmutil_app.py`, aligned 32-bit `ctypes.c_uint32` MMIO, and real `T-HW-010` at `1046.051` / `1044.740 MiB/s` vs `4.356` / `4.352 MiB/s` = `240.08×`) passed on a real `ZynqMP KV260 revB` on 2026-11-29; cloud CI validates contracts only and does not substitute for hardware regression
 - LSN-019~023: fifth bilingual lesson block established; connectome teaching fixtures, synthetic scale/benchmark numbers, and the toy closed loop do not declare RMD-017~028 formal data artifacts, full-system implementation, or real performance results complete
 - TRACE: synchronized across engineering and teaching paths through LSN-023
 - First formal implementation slice: not started

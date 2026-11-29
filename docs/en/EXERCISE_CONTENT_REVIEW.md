@@ -72,7 +72,7 @@ Exercise difficulty does not need to increase monotonically.
 | 11 | Sparse packing + lookup | Medium-high to high | Largest current algorithmic jump |
 | 12 | End-to-end integration of data structures | High conceptually | Integration lesson; code need not exceed Lesson 11 |
 
-The lower code difficulty of Lessons 5 and 9 is therefore intentional rather than a defect.
+The lower code difficulty of Lessons 5 (`LSN-005`) and 9 (`LSN-009`) is therefore intentional rather than a defect.
 
 ### 8.2 Human Check repetition
 
@@ -83,7 +83,7 @@ Revised distinction:
 - lesson Human Check: what the concept means and why it matters;
 - exercise Human Check: where the concept appears in the learner's implementation, what a mistake would look like, and how to diagnose it.
 
-Lessons 2, 3, 5, 9, and 11 receive targeted revisions.
+Lessons 2 (`LSN-002`), 3, 5 (`LSN-005`), 9, and 11 receive targeted revisions.
 
 ### 8.3 Scaffolding boundary for Lesson 11
 

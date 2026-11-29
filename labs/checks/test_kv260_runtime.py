@@ -23,6 +23,7 @@ DDR_INTEGRITY = RUNTIME / "ddr_integrity.py"
 AXI_CDMA_BENCH = RUNTIME / "axi_cdma_benchmark.py"
 UDMABUF_PREFLIGHT = RUNTIME / "preflight_udmabuf.py"
 UDMABUF_SOURCE = RUNTIME / "udmabuf_source.json"
+PACKAGE_XMUTIL = ROOT / "boards" / "kv260" / "scripts" / "package_xmutil_app.py"
 
 
 def test_image_manifest_freezes_identity_without_inventing_checksum():
@@ -620,3 +621,92 @@ def test_lab10_udmabuf_preflight_source_rejects_unsafe_shortcuts():
     assert "ALLOWED_SYNC_MODES = {1, 2}" in source
     assert 'Path("/dev/udmabuf0")' in source
     assert 'Path("/dev/mem")' in source
+
+
+def test_kv260_mmio_helpers_use_aligned_ctypes_u32_not_struct_pack(tmp_path):
+    import importlib.util
+    import mmap
+
+    for path in (LOOPBACK, STATE_BRAM, REPLAY_CHECKER, AXI_CDMA_BENCH):
+        text = path.read_text(encoding="utf-8")
+        assert "ctypes.c_uint32.from_buffer" in text, f"{path.name} must use aligned ctypes.c_uint32"
+        assert "struct.pack_into" not in text, f"{path.name} must not use struct.pack_into"
+        assert "struct.unpack_from" not in text, f"{path.name} must not use struct.unpack_from"
+
+    spec = importlib.util.spec_from_file_location("axi_cdma_benchmark_test", AXI_CDMA_BENCH)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    backing = tmp_path / "mmio_backing.bin"
+    backing.write_bytes(b"\x00" * 4096)
+    with backing.open("r+b") as fh:
+        mm = mmap.mmap(fh.fileno(), 4096, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
+        mod._u32_write(mm, 0x28, 0x12345678)
+        assert mod._u32_read(mm, 0x28) == 0x12345678
+        mm.close()
+
+
+def test_package_xmutil_app_dry_run_and_generated_installer(tmp_path):
+    out_dir = tmp_path / "pkg"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(PACKAGE_XMUTIL),
+            "--app-name",
+            "flybrain-lab10",
+            "--bit",
+            str(ROOT / "build" / "kv260" / "lab-hw-10" / "kv260_axi_cdma_benchmark.bit"),
+            "--out-dir",
+            str(out_dir),
+            "--dry-run",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "APP_NAME=flybrain-lab10" in result.stdout
+    assert "STATUS=PASS" in result.stdout
+
+    shell = json.loads((out_dir / "shell.json").read_text(encoding="utf-8"))
+    assert shell["shell_type"] == "XRT_FLAT"
+    assert shell["num_slots"] == "1"
+
+    dtsi = (out_dir / "flybrain-lab10.dtsi").read_text(encoding="utf-8")
+    for marker in (
+        "fpga_full",
+        "zynqmp_reset 116",
+        "xlnx,afi-fpga",
+        "config-afi = <4 0>, <5 0>, <14 0x200>",
+        "xlnx,fclk",
+        "99999999",
+    ):
+        assert marker in dtsi
+
+    bif = (out_dir / "flybrain-lab10.bif").read_text(encoding="utf-8")
+    assert "kv260_axi_cdma_benchmark.bit" in bif
+
+    installer = out_dir / "install_on_kv260.sh"
+    bash_check = subprocess.run(["bash", "-n", str(installer)], text=True, capture_output=True, check=False)
+    assert bash_check.returncode == 0, bash_check.stderr
+
+    bad = subprocess.run(
+        [
+            sys.executable,
+            str(PACKAGE_XMUTIL),
+            "--app-name",
+            "INVALID NAME!",
+            "--bit",
+            "foo.bit",
+            "--out-dir",
+            str(tmp_path / "bad"),
+            "--dry-run",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert bad.returncode == 2
+    assert "INVALID_APP_NAME" in bad.stderr
+

@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import mmap
 import os
-import struct
 import sys
 import time
 from pathlib import Path
@@ -37,16 +37,29 @@ class ReplayTransport(Protocol):
 
 
 def _u32_read(mm: mmap.mmap, offset: int) -> int:
-    return struct.unpack_from("<I", mm, offset)[0]
+    reg = ctypes.c_uint32.from_buffer(mm, offset)
+    try:
+        return int(reg.value)
+    finally:
+        del reg
 
 
 def _u32_write(mm: mmap.mmap, offset: int, value: int) -> None:
-    struct.pack_into("<I", mm, offset, value & 0xFFFFFFFF)
+    reg = ctypes.c_uint32.from_buffer(mm, offset)
+    try:
+        reg.value = value & 0xFFFFFFFF
+    finally:
+        del reg
 
 
 class DevMemReplayTransport:
     def __init__(self, device: Path) -> None:
-        self._fd = os.open(device, os.O_RDWR | os.O_SYNC)
+        if STATE_BASE % mmap.PAGESIZE or GPIO_BASE % mmap.PAGESIZE:
+            raise ValueError(
+                f"frozen bases 0x{STATE_BASE:x}/0x{GPIO_BASE:x} must be page aligned "
+                f"for page size 0x{mmap.PAGESIZE:x}"
+            )
+        self._fd = os.open(device, os.O_RDWR | getattr(os, "O_SYNC", 0))
         try:
             self._state = mmap.mmap(
                 self._fd,

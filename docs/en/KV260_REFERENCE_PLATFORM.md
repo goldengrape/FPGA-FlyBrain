@@ -39,7 +39,8 @@ Physical labs are authored against the AMD **Kria KV260 Vision AI Starter Kit Us
 The current official documentation confirms:
 
 - the starter kit consists of a **K26 SOM + carrier card + thermal solution**;
-- the board requires a **12 V / 3 A** supply through **J12**; the starter-kit box itself does not include the power adapter;
+- the board requires a **12 V / 3 A** supply through **J12** (`5.5 mm × 2.5 mm` center-positive DC barrel plug); the starter-kit box itself does not include the power adapter;
+- verify that the **K26 thermal module and fan** are properly mounted before powering on, observe **ESD** precautions when handling the board, and never hot-plug **Pmod (`J2`)** modules while powered;
 - carrier-card **J4** provides integrated FTDI USB 2.0 UART + JTAG;
 - **J3** provides direct JTAG bypassing the FTDI device;
 - **J11** is the microSD interface;
@@ -151,7 +152,9 @@ The repository now freezes:
 - reference target part: `xck26-sfvc784-2LV-c`;
 - LAB-HW-03 board-visible logical output and Bank 45 XDC mapping;
 - LAB-HW-04 PS `pl_clk0` / `pl_resetn0` clock-reset teaching path;
-- direct Vivado/JTAG programming for LAB-HW-03/04/06/07/08/10;
+- Vivado/JTAG `program_bitstream.tcl` for pre-Linux/U-Boot LAB-HW-03/04, and `boards/kv260/scripts/package_xmutil_app.py` (`.bit.bin` + `.dtbo` with `fpga_full` `resets`, `axi:afi0`, `clocking0` `pl0_ref` + `shell.json`) loaded via `sudo xmutil loadapp` under running Ubuntu 24.04 for LAB-HW-06/07/08/10 (avoiding bare JTAG disruption of `k26-starter-kits`, `pl0_ref` `enable_count=0`, closed PS-PL isolation, and raw configfs `cma_heap_attach` kernel BUG under `6.8.0-1015-xilinx`);
+- real-KV260 **LAB-HW-00~10** physical verification recorded on 2026-11-29 (`ZynqMP KV260 revB`, `SMK-K26-XCL2G`, `Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`, `Vivado 2026.1`) with full Vivado implementation (positive setup/hold slack) and runtime passes: `LAB-HW-06` `SAMPLE_COUNT=12`, `LAB-HW-07` `CHECKED_READS=14`, `LAB-HW-08` `OBSERVED_SPIKES=0,1,2,3` (`DIFFERENTIAL=PASS`), `LAB-HW-09` `64 MiB` SHA-256 (`3271.077 MiB/s` write, `1825.483 MiB/s` read), and `LAB-HW-10` (`u-dma-buf v5.5.0` `4 MiB @ 0x44c00000` `sync_mode=1` + `flybrain-lab10`: contiguous `1046.051` / `1044.740 MiB/s` vs scattered `4.356` / `4.352 MiB/s`, `240.08×`, `INTEGRITY=PASS`, `MEASUREMENT_STABLE=1`);
+- aligned 32-bit `ctypes.c_uint32.from_buffer` MMIO accesses on ARM64 `/dev/mem` (`O_SYNC`) so `struct.pack_into` byte-wise writes cannot cause `CDMASR=0x00005012` on `HAS_WSTRB=0` AXI4-Lite slaves such as `axi_cdma`;
 - LAB-HW-05 Ubuntu Server 24.04 LTS first-boot/UART path;
 - LAB-HW-06 PS `M_AXI_HPM0_FPD` → AXI GPIO teaching loopback;
 - LAB-HW-07 4 KiB BRAM teaching state path;
@@ -167,19 +170,14 @@ The repository now freezes:
 - LAB-HW-10 benchmark oracle: two batches per pattern, each 5 warm-ups + 20 measured samples, byte-integrity gates, raw samples + median/min/max, and ≤10% inter-batch median drift;
 - LAB-HW-10 measurement scope: end-to-end software-controlled DMA workload including Python register programming/polling. It is not a peak-DDR or pure AXI bus-efficiency specification measurement.
 
-The following are **not yet promoted to tested physical facts**:
+The following remain **outside the verified teaching-slice boundary or provisional**:
 
-- the exact physically observed visible-polarity details for the early Bank 45 marker;
-- Vivado 2026.1 as the tested/supported course baseline rather than the current authoring candidate;
-- a trusted expected SHA-256 for the LAB-HW-05 Ubuntu archive;
-- whether the selected Ubuntu 24.04 image/kernel permits the fixed `/dev/mem` teaching mappings used by LAB-HW-06~08/10;
-- a real-KV260 T-HW-007/008/009/010 physical PASS;
-- a real Vivado LAB-HW-08 or LAB-HW-10 full build on the target device;
-- whether the selected course Ubuntu/kernel image provides the required u-dma-buf buffer/cache contract and whether its physical placement lies in the first `HP0_DDR_LOW` aperture;
-- whether the live LAB-HW-05 boot firmware leaves the required `S_AXI_HP0_FPD` runtime path usable after direct PL JTAG programming without a PS reinitialization sequence;
+- physically observed visible-polarity behavior of the early Bank 45 marker across external probes on different carrier revisions;
+- a globally pinned upstream expected SHA-256 for the LAB-HW-05 Ubuntu archive across all release updates (record local `hash_image.py` digests per downloaded image);
+- cloud CI substitution for local real-KV260 `T-HW-007/008/009/010` regression runs;
 - the final formal MOD-004~010 implementations, formal DDR-backed synapse store, production DMA/buffer API, coherent-memory strategy, and final performance claims.
 
-Those remaining facts are promoted only after the matching real-KV260 dry run records T-HW evidence for a specific Git commit, bitstream where applicable, software/buffer-provider identity, and raw evidence.
+Formal production claims still require dedicated verification against a specific Git commit, bitstream, software/buffer-provider identity, and retained raw evidence.
 
 The implemented board-support code lives under `boards/kv260/`. FlyBrain core RTL still must not depend on KV260 connector names, package pins, Vivado project layout, Linux device paths, or teaching-only AXI CDMA/u-dma-buf choices.
 

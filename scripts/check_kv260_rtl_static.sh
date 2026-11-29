@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if ! command -v verilator >/dev/null 2>&1 && [[ -d "${HOME}/oss-cad-suite/bin" ]]; then
+  export PATH="${HOME}/oss-cad-suite/bin:${PATH}"
+fi
+
 need() {
   command -v "$1" >/dev/null 2>&1 || {
     echo "ERROR: required tool not found: $1" >&2

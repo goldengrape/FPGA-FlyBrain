@@ -1,0 +1,27 @@
+# AGENT_CAPABILITY_REPORT (T19)
+
+- 执行日期／时区：`2026-11-26（全仓审校 S09-REV3 更新；原立项建档 2026-11-25 PST）`
+- 用户任务／授权范围：参考《非虚构写作方法论 v1.9.3（审核校订 r1）》，将本地开源教程仓库 `FPGA-FlyBrain`（`/run/media/goldengrape/mobile_disk/code/FPGA-FlyBrain`，起始 Git commit `4dc3a4a9c3561b7112c32fd3d7654bfa9149fe26`）设计规划成一部完整的非虚构图书存入项目下 `book/` 文件夹；随后按用户要求开展全仓库多轮审校与同步修订。
+- `WORKING_LANGUAGE / SOURCE_LANGUAGE / TARGET_LANGUAGE / TARGET_LOCALE`：`zh-CN / zh-CN / UNDECIDED / UNDECIDED`
+- `RESEARCH_AUDIENCE / RESEARCH_MARKET / RESEARCH_LANGUAGE / MARKET_SCOPE`：`具有生命科学、医学、神经科学或生物医学工程本科基础、零数字硬件经验的学习者 / Amazon US 与公开中英文计算神经科学及 FPGA 技术书、开源教材市场 / zh-CN & en-US / PROVISIONAL（HYPOTHESIS，仅用于母稿定位与研究，待 S02 实访验证；不将中文研究结果冒充英文出版市场通过）`
+- `EDITION_ID / EDITION_MODE`：`fpga-flybrain-zh-CN / SOURCE_ORIGINAL`
+- 目标商店和读者群：当前母稿定位中文专业普及与工程入门图书；因实访 KDP 官方支持语言文档（`G200673300`）确认 Amazon KDP 不支持简体中文电子书与纸书出版，目标出版语言与平台渠道暂标 `UNDECIDED`，由出版者后续决定是启动 `L08` 英译/繁体中文版（Beta 仅限 `.doc/.docx` 横排电子书）或转往支持简体中文的平台。
+- 研究工具：
+  - `search_web`：**可用**（实测返回真实网页摘要及重定向出处）
+  - 打开网页 / 访问公开网页与文献：**可用**（实测 `curl` 及 Python `urllib.request` 可返回 `HTTP 200` 及真实页面文本；需记录 JS 渲染门户无法抓取正文的情况并标 `INACCESSIBLE` 或仅见标题/摘要）
+  - 本地仓库文件读取：**可用**（直接读取 `docs/zh/`、`lessons/zh/`、`labs/zh/`、`rtl/`、`tb/`、`boards/kv260/`、`LICENSE` 等全部文件）
+- 文件工具：
+  - 读写 Markdown / Python 脚本：**可用**（`/usr/bin/python3`、`uv`、`/usr/bin/git` 可用）
+  - EPUB 创建（`pandoc` / `ebook-convert` / `calibre`）：**不可用**（实测 `which pandoc` -> `NOT_FOUND`，`ebook-convert` -> `NOT_FOUND`，`calibre` -> `NOT_FOUND`）
+  - EPUB 校验（`epubcheck`）：**不可用**（实测 `which epubcheck` -> `NOT_FOUND`）
+  - 软件预览（Calibre / Sigil / 阅读器）：**不可用**
+  - 本机 HDL 仿真/综合与 FPGA 工具链：**可用**——`~/oss-cad-suite/bin/` 下实装 `Icarus Verilog 14.0`、`Verilator 5.055`、`Yosys 0.71+115`（已在工作区实际运行 `check_rtl_learning.sh`、`check_kv260_rtl_static.sh` 与第 13 课 Yosys 测试）；`/tools/Xilinx/2026.1/Vivado/bin/vivado` (`Vivado v2026.1`) 可用并已实跑 `check_vivado.tcl`、`LAB-HW-03` 全流程构建与 5 个 Block Design 的 `validate_bd_design` 零错误验证。
+- 不可执行（严格边界）：
+  - 真人采访、实地调查、现场观察
+  - 组织真人试读、读者问卷、课堂学习效果实测
+  - 代替人类神经科学/硬件/法律/安全专家署名背书
+  - 实体 AMD Kria KV260 上板实测（不得伪造物理板测试结果）
+  - EPUB 真实打包与 `epubcheck` 规范校验（因缺少 `pandoc` 与 `epubcheck`）
+  - KDP 账号登录、生成式 AI 内容申报、税务/版权声明或实际提交上架
+- 已提供私人资料：用户直接授权转换本地工作区仓库 `/run/media/goldengrape/mobile_disk/code/FPGA-FlyBrain` 中的既有教程与工程文档（仓库根目录 `LICENSE` 为 `MIT License, Copyright (c) 2026 FPGA-FlyBrain contributors`；记录为 `USER_PROVIDED` 工作区输入 + MIT 许可公开源）。
+- 本次可完成的最大目标：**`RESEARCH_DRAFT`**（可交付完整规划文档、实访市场与事实台账、消融报告、中文母稿全书正文、语言/反训诫/叙事完整性/事实审校报告及 KDP 候选包装与交接清单；因缺少 `pandoc`/`epubcheck` 致 `G11=NOT_RUN` 且 KDP 不支持 `zh-CN` 致 `G10=REWORK`，按 RUNBOOK G 与 M.6 严格标为 `RESEARCH_DRAFT` + `OWNER_REVIEW_REQUIRED` + `PUBLICATION_STATUS=UNKNOWN`，不得宣称 `AGENT_PREPARED`）。

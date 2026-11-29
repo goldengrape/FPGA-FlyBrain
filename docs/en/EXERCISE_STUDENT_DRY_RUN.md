@@ -63,7 +63,7 @@ The conceptual-group feedback level is appropriate for self-study. The main grad
 
 This is an open-book self-study course, so lesson examples should remain executable. However, the dry run suggests distinguishing:
 
-- reproduction / consolidation exercises, such as Lesson 5;
+- reproduction / consolidation exercises, such as Lesson 5 (`LSN-005`);
 - transfer / design exercises, where learners should adapt or construct something new.
 
 Direct answer paths are strongest in Lessons 2, 3, 11, and 12. Do not remove the lesson examples; instead consider small transfer requirements in those exercises.
@@ -85,9 +85,9 @@ The nine exercises covered by this early pass are usable in terms of conceptual 
 Priorities after this dry run:
 
 1. the real-Jupyter grader import blocker is fixed;
-2. Lesson 4 now explains the intentionally unused state parameter;
-3. Lesson 3 now requires learner-chosen probe values rather than direct reuse of lesson examples;
-4. the remaining design question is how strongly Lessons 2, 11, and 12 should shift from reproduction toward transfer/design.
+2. Lesson 4 (`LSN-004`) now explains the intentionally unused state parameter;
+3. Lesson 3 (`LSN-003`) now requires learner-chosen probe values rather than direct reuse of lesson examples;
+4. the remaining design question is how strongly Lessons 2 (`LSN-002`), 11 (`LSN-011`), and 12 (`LSN-012`) should shift from reproduction toward transfer/design.
 
 Do not increase code volume simply to make the assignments feel harder.
 

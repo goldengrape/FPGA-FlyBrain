@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -10,8 +11,13 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-IVERILOG = shutil.which("iverilog")
-VVP = shutil.which("vvp")
+_OSS_CAD_BIN = Path.home() / "oss-cad-suite" / "bin"
+_SEARCH_PATH = os.environ.get("PATH", "")
+if _OSS_CAD_BIN.is_dir() and str(_OSS_CAD_BIN) not in _SEARCH_PATH.split(os.pathsep):
+    _SEARCH_PATH = f"{_OSS_CAD_BIN}{os.pathsep}{_SEARCH_PATH}" if _SEARCH_PATH else str(_OSS_CAD_BIN)
+
+IVERILOG = shutil.which("iverilog", path=_SEARCH_PATH)
+VVP = shutil.which("vvp", path=_SEARCH_PATH)
 
 
 def _simulate(tmp_path: Path, top: str, rtl: str, tb: str):
@@ -124,3 +130,24 @@ def test_lab08_small_replay_matches_lesson12_trace(tmp_path):
     run_result = subprocess.run([VVP, str(out)], text=True, capture_output=True, check=False)
     assert run_result.returncode == 0, run_result.stderr
     assert "PASS: LAB-HW-08 Lesson-12 four-neuron replay trace" in run_result.stdout
+
+
+def test_bram_adapters_declare_bram_ctrl_master_type():
+    for rel in (
+        "boards/kv260/rtl/kv260_neuron_state_store.sv",
+        "boards/kv260/rtl/kv260_replay_state_store.sv",
+    ):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "MASTER_TYPE BRAM_CTRL" in text, f"{rel} missing MASTER_TYPE BRAM_CTRL"
+
+
+@pytest.mark.skipif(IVERILOG is None or VVP is None, reason="Icarus Verilog is not installed")
+def test_fixed_lif_neuron_rtl(tmp_path):
+    stdout = _simulate(
+        tmp_path,
+        "fixed_lif_neuron_tb",
+        "rtl/learning/fixed_lif_neuron.sv",
+        "tb/learning/fixed_lif_neuron_tb.sv",
+    )
+    assert "PASS fixed_lif_neuron" in stdout
+

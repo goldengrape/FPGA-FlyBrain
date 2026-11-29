@@ -42,6 +42,7 @@ if {[llength $ps_defs] == 0} {
 set ps_vlnv [get_property VLNV [lindex $ps_defs end]]
 create_bd_cell -type ip -vlnv $ps_vlnv ps
 apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e -config {apply_board_preset "1"} [get_bd_cells ps]
+set_property -dict [list CONFIG.PSU__USE__M_AXI_GP0 {0} CONFIG.PSU__USE__M_AXI_GP1 {0}] [get_bd_cells ps]
 
 set rst_defs [get_ipdefs -all xilinx.com:ip:proc_sys_reset:*]
 if {[llength $rst_defs] == 0} {

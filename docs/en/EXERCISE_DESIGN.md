@@ -101,6 +101,8 @@ The grader therefore checks the implementation that the learner has just execute
 
 Graders live under exercises/grader/ and each lesson exposes a simple public check(...) entry point.
 
+### 4.1 What the grader is responsible for
+
 A grader should accept callables or other required objects defined in the current Notebook, run enough checks to decide whether the lesson contract is satisfied, catch internal assertions and exceptions, print concise student-readable results, and avoid revealing concrete test vectors, expected values, or internal assertion expressions.
 
 Recommended output:
@@ -116,6 +118,8 @@ Lesson 05 checks
 ~~~
 
 A conceptual hint such as “check behavior when enable is off” is acceptable. Printing the exact failing input and expected result is not.
+
+### 4.2 What the grader is not responsible for
 
 The grader does not teach the assignment, expose the full test suite inside the Notebook, prove conceptual understanding, or prevent a learner from intentionally opening grader source.
 

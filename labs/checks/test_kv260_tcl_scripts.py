@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -227,7 +228,9 @@ def test_lab04_build_script_freezes_ps_clock_and_design_local_reset_path():
     assert "report_timing_summary" in text
     assert "report_utilization" in text
     assert "report_drc" in text
-    assert "M_AXI" not in text
+    assert "CONFIG.PSU__USE__M_AXI_GP0 {0}" in text
+    assert "CONFIG.PSU__USE__M_AXI_GP1 {0}" in text
+    assert "M_AXI_HPM" not in text
     assert "S_AXI" not in text
 
 
@@ -337,6 +340,7 @@ def test_lab06_build_script_freezes_minimal_mmio_transport():
     text = BUILD06.read_text(encoding="utf-8")
     assert 'set axi_gpio_base 0xA0010000' in text
     assert "CONFIG.PSU__USE__M_AXI_GP0 {1}" in text
+    assert "CONFIG.PSU__USE__M_AXI_GP1 {0}" in text
     assert "xilinx.com:ip:axi_gpio:" in text
     assert "CONFIG.C_IS_DUAL {1}" in text
     assert "CONFIG.C_ALL_OUTPUTS {1}" in text
@@ -366,6 +370,7 @@ def test_lab07_build_script_freezes_bram_state_path_and_resource_oracle():
     assert 'set state_range 0x00001000' in text
     assert 'set state_words 1024' in text
     assert "CONFIG.PSU__USE__M_AXI_GP0 {1}" in text
+    assert "CONFIG.PSU__USE__M_AXI_GP1 {0}" in text
     assert "xilinx.com:ip:axi_bram_ctrl:" in text
     assert "CONFIG.PROTOCOL {AXI4LITE}" in text
     assert "CONFIG.SINGLE_PORT_BRAM {1}" in text
@@ -396,6 +401,7 @@ def test_lab08_build_script_freezes_replay_memory_control_and_resource_contract(
     assert 'set gpio_base 0xA0010000' in text
     assert "FIXTURE_ID=lesson12_four_neuron_replay_v1" in text
     assert "CONFIG.PSU__USE__M_AXI_GP0 {1}" in text
+    assert "CONFIG.PSU__USE__M_AXI_GP1 {0}" in text
     assert "CONFIG.NUM_MI {2}" in text
     assert "xilinx.com:ip:axi_bram_ctrl:" in text
     assert "xilinx.com:ip:axi_gpio:" in text
@@ -425,6 +431,7 @@ def test_lab10_build_script_freezes_axi_cdma_hp0_contract():
     assert 'set ddr_low_base 0x00000000' in text
     assert 'set ddr_low_range 0x80000000' in text
     assert "CONFIG.PSU__USE__M_AXI_GP0 {1}" in text
+    assert "CONFIG.PSU__USE__M_AXI_GP1 {0}" in text
     assert "CONFIG.PSU__USE__S_AXI_GP2 {1}" in text
     assert "CONFIG.PSU__SAXIGP2__DATA_WIDTH {128}" in text
     assert "xilinx.com:ip:axi_cdma:" in text
@@ -445,3 +452,50 @@ def test_lab10_build_script_freezes_axi_cdma_hp0_contract():
     assert "NEGATIVE_HOLD_SLACK" in text
     assert text.index("DRC_ERROR_PRESENT") < text.index("write_bitstream -force")
     assert text.index("NEGATIVE_HOLD_SLACK") < text.index("write_bitstream -force")
+
+
+@pytest.mark.skipif(
+    os.environ.get("RUN_VIVADO_BD_CHECKS") != "1",
+    reason="Set RUN_VIVADO_BD_CHECKS=1 to run real Vivado BD validation checks",
+)
+def test_real_vivado_bd_designs_validate_cleanly(tmp_path: Path):
+    vivado = shutil.which("vivado") or "/tools/Xilinx/2026.1/Vivado/bin/vivado"
+    assert Path(vivado).exists(), f"Vivado binary not found: {vivado}"
+
+    scripts = (BUILD04, BUILD06, BUILD07, BUILD08, BUILD10)
+    board_dir = (ROOT / "boards" / "kv260").as_posix()
+    repo_root = ROOT.as_posix()
+
+    for script in scripts:
+        prefix = script.read_text(encoding="utf-8").split("launch_runs synth_1")[0]
+        lines: list[str] = []
+        tmp_build = (tmp_path / script.stem).as_posix()
+        for line in prefix.splitlines():
+            if line.startswith("set board_dir "):
+                lines.append(f"set board_dir {{{board_dir}}}")
+            elif line.startswith("set repo_root "):
+                lines.append(f"set repo_root {{{repo_root}}}")
+            elif line.startswith("set build_dir "):
+                lines.append(f"set build_dir {{{tmp_build}}}")
+            else:
+                lines.append(line)
+        lines.append('puts "BD_CHECK_STATUS=PASS"')
+
+        tcl_file = tmp_path / f"{script.stem}_bd.tcl"
+        tcl_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        result = subprocess.run(
+            [vivado, "-mode", "batch", "-nojournal", "-nolog", "-source", str(tcl_file)],
+            cwd=tmp_path,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        combined = result.stdout + "\n" + result.stderr
+        assert result.returncode == 0, f"{script.name} failed:\n{combined}"
+        assert "BD_CHECK_STATUS=PASS" in result.stdout
+        assert "BD 41-758" not in combined
+        assert "CRITICAL WARNING" not in combined
+        if script in (BUILD07, BUILD08):
+            assert "BD 41-237" not in combined
+

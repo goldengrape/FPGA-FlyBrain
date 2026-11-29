@@ -9,6 +9,7 @@ actually executed.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -63,11 +64,25 @@ def test_lesson13_timing_output_is_beginner_readable(language, capsys):
     assert "meets timing: True" in output
 
 
-@pytest.mark.skipif(shutil.which("yosys") is None, reason="Yosys is not installed in this job")
+_OSS_CAD_BIN = Path.home() / "oss-cad-suite" / "bin"
+
+
+def _find_yosys() -> str | None:
+    if found := shutil.which("yosys"):
+        return found
+    candidate = _OSS_CAD_BIN / "yosys"
+    return str(candidate) if candidate.is_file() else None
+
+
+@pytest.mark.skipif(_find_yosys() is None, reason="Yosys is not installed in this job")
 @pytest.mark.parametrize("language", ["zh", "en"])
 def test_lesson13_real_yosys_cell_produces_teaching_summary(language, monkeypatch, capsys):
     code = _code_cells(language, "13_simulation_is_not_chip.ipynb")[0]
     monkeypatch.chdir(ROOT)
+    if shutil.which("yosys") is None and _OSS_CAD_BIN.is_dir():
+        current_path = os.environ.get("PATH", "")
+        new_path = f"{_OSS_CAD_BIN}{os.pathsep}{current_path}" if current_path else str(_OSS_CAD_BIN)
+        monkeypatch.setenv("PATH", new_path)
     namespace: dict[str, object] = {}
     exec(compile(code, f"<lesson13-yosys-real-{language}>", "exec"), namespace)
     output = capsys.readouterr().out

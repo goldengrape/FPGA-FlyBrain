@@ -29,7 +29,7 @@ These documents are not one simplistic linear override stack. Resolve conflicts 
 
 ## 3. Teaching documentation also has high priority
 
-PROJECT_BIBLE, ROADMAP, LEARNING_PATH, lesson notebooks, exercise notebooks, and the glossary control the learning curve, concept order, and learner-facing explanation.
+PROJECT_BIBLE, ROADMAP, LEARNING_PATH, lesson notebooks, exercise notebooks, the glossary, and the companion monograph manuscript (`book/`) control the learning curve, concept order, and learner-facing explanation.
 
 Teaching material must faithfully translate formal engineering facts, but it may use explicitly labeled teaching simplifications. Mark them clearly, for example: teaching artifact, not formal MOD-xxx, or overflow outside this lesson contract.
 

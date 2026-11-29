@@ -21,6 +21,15 @@
 | U7 公理设计与追踪 | PFR2/PFR3 | PDP2/PDP3 | docs/ + lessons/ + exercises/ + CI checks | trace checks + checkpoints | all |
 | U8 进入 AI hardware | FR2~FR8 + PFR1~4 | DP2~DP8 + PDP1~4 | full learning + engineering system | T-016 + P-001~008 + explanation | 003A~028 |
 
+### 2.1 Accepted Couplings (AC-001~005)
+| ID | 耦合来源（`ADD.md §7`） | 涉及模块 / 路径 | 控制措施与验证 |
+|---|---|---|---|
+| `AC-001` | 神经时间步 vs 硬件事件调度粒度（DP2/DP3/DP5） | `MOD-003`, `MOD-004`, `MOD-007` | 冻结时间粒度协议并由 `T-012`/`T-013` 校验 |
+| `AC-002` | DDR 存储布局与 AXI burst 效率（DP4/DP6） | `MOD-009`, `MOD-010`, `MOD-014` | 以 `synapse_stream` 接口隔离布局，按 `T-HW-009`/`T-HW-010` 门禁验证 |
+| `AC-003` | 量化精度对发放时刻与行为闭环的影响（DP2/DP7/DP8） | `MOD-002`, `MOD-003`, `MOD-011` | `L2` 定点参照 + `fixed_lif_neuron` 教学桥接与 `T-006` 饱和检验 |
+| `AC-004` | 吞吐优化带来的延迟与面积权衡（DP3/DP5/DP6） | `MOD-004`, `MOD-005`, `MOD-008`, `MOD-010` | `P-001`–`P-008` 联合记录频率、面积、延迟与功耗 |
+| `AC-005` | 闭环延迟对环境交互行为的影响（DP5/DP6/DP8） | `MOD-010`, `MOD-012`, `MOD-013` | `T-016` 显式标定闭环周期边界与确定性回放条件 |
+
 ## 3. 教学 artifact 追踪
 | Lesson | 主要目标 | FR / PFR | Test / Check | RMD | Notebook |
 |---|---|---|---|---|---|
@@ -30,8 +39,8 @@
 | LSN-004 | 建立 register/clock/combinational/sequential 直觉 | PFR1；准备 FR2/DP2 | explanation checkpoint | RMD-003A | `lessons/zh/04_state_and_clock.ipynb` |
 | LSN-005 | Boolean logic 最小组合判断 | PFR1；准备 FR2/DP2 | `exercises/zh/05_logic_building_blocks.ipynb`（grader: `exercises/grader/lesson05.py`）+ Human Check | RMD-003A | `lessons/zh/05_logic_building_blocks.ipynb` |
 | LSN-006 | 理解 RTL/HDL/SystemVerilog/module/port | PFR1；准备 FR2/DP2 | `exercises/zh/06_what_is_rtl.ipynb`（grader: `exercises/grader/lesson06.py`）+ compile-only RTL check + Human Check | 准备 RMD-004 | `lessons/zh/06_what_is_rtl.ipynb` |
-| LSN-007 | 已知 neuron contract → combinational + sequential RTL | FR2/DP2 + PFR4 | `exercises/zh/07_first_rtl_neuron.ipynb`（grader: `exercises/grader/lesson07.py`）+ RTL review + Human Check | RMD-004 教学前置 | `lessons/zh/07_first_rtl_neuron.ipynb` |
-| LSN-008 | testbench/waveform/simulation 验证 RTL | PFR4/PDP4 | `exercises/zh/08_testbench_waveform_simulation.ipynb`（grader: `exercises/grader/lesson08.py`）+ self-checking testbench/VCD + Human Check | RMD-005/005A | `lessons/zh/08_testbench_waveform_simulation.ipynb` |
+| LSN-007 | 已知 neuron contract → combinational + sequential RTL | FR2/DP2 + PFR4 | `exercises/zh/07_first_rtl_neuron.ipynb` (grader: `exercises/grader/lesson07.py`) + RTL review (`rtl/learning/tutorial_if_neuron.sv` 与定点移位衰减饱和扩展教学桥接 `rtl/learning/fixed_lif_neuron.sv`，不宣称 `MOD-003` 完成) + Human Check | RMD-004 教学前置 | `lessons/zh/07_first_rtl_neuron.ipynb` |
+| LSN-008 | testbench/waveform/simulation 验证 RTL | PFR4/PDP4 | `exercises/zh/08_testbench_waveform_simulation.ipynb` (grader: `exercises/grader/lesson08.py`) + self-checking testbench/VCD (`tb/learning/*_tb.sv` 含 `fixed_lif_neuron_tb.sv`) + Human Check | RMD-005/005A | `lessons/zh/08_testbench_waveform_simulation.ipynb` |
 | LSN-009 | 理解一个物理 engine 如何 time-multiplex 多个虚拟 neuron state | FR3/DP3 + PFR1 | `exercises/zh/09_time_multiplex_many_neurons.ipynb`（grader: `exercises/grader/lesson09.py`）+ Human Check | RMD-006/007 教学前置 | `lessons/zh/09_time_multiplex_many_neurons.ipynb` |
 | LSN-010 | 理解 bounded FIFO ordering 与 backpressure | FR4/DP4 + PFR4 | `exercises/zh/10_spike_fifo_backpressure.ipynb`（grader: `exercises/grader/lesson10.py`）；T-007/008 前置 | RMD-007A/009 教学前置 | `lessons/zh/10_spike_fifo_backpressure.ipynb` |
 | LSN-011 | 用 sparse source index 精确定位真实 synapse range | FR4/DP4 + PFR4 | `exercises/zh/11_sparse_synapse_lookup.ipynb`（grader: `exercises/grader/lesson11.py`）；T-009 前置 | RMD-008 | `lessons/zh/11_sparse_synapse_lookup.ipynb` |
@@ -187,7 +196,7 @@ DP：PDP1
 - LSN-009~012：第三组双语课程已建立；Python teaching models 不代表 MOD-004~009 已完成
 - LSN-013~018：第四组双语课程已建立；概念 Notebook 不代表实体平台实现已完成
 - Reference board：**AMD Kria KV260 Vision AI Starter Kit** 已冻结
-- LAB-HW-00~10：Physical Lab 教学结构、RMD 映射与 T-HW oracle 已冻结；**LAB-HW-00~10** 已建立双语 Notebook 与 CI contract checks；LAB-HW-10 已加入第一套 PL→DDR AXI CDMA 教学路径、DMA-buffer preflight、deterministic contiguous-vs-small/scattered workload、integrity gate 与 two-batch stability oracle。当前不宣称真实 KV260 T-HW-010 physical pass，也不宣称真实 Vivado LAB-HW-10 full build 已通过
+- LAB-HW-00~10：Physical Lab 教学结构、RMD 映射与 T-HW oracle 已冻结，双语 Notebook 与 CI contract checks 已完备，并在 2026-11-29 于真实 KV260（`ZynqMP KV260 revB` / `Ubuntu 24.04.2 LTS` / `Vivado 2026.1`）通过全部 `LAB-HW-00~10` 真板构建、DFX `xmutil loadapp` 加载与 `T-HW-010` 实测（`1046.051` / `1044.740 MiB/s` vs `4.356` / `4.352 MiB/s`，`240.08×`，配合 `ctypes.c_uint32` 对齐 MMIO 与 `package_xmutil_app.py`）；云端 CI 仅运行合约检查，不替代实体硬件回归
 - LSN-019~023：第五组双语课程已建立；connectome teaching fixture、synthetic scale/benchmark 与 toy closed loop 不代表 RMD-017~028 的正式数据 artifact、全系统实现或真实性能结论已完成
 - TRACE：已同步工程路径与教学路径至 LSN-023
 - First formal implementation slice：not started

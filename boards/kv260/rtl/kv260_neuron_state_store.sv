@@ -15,7 +15,7 @@ module kv260_neuron_state_store (
     (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_PORT RST" *)
     input  logic        bram_rst,
     (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_PORT EN" *)
-    (* X_INTERFACE_PARAMETER = "MEM_SIZE 4096, MEM_WIDTH 32, READ_WRITE_MODE READ_WRITE" *)
+    (* X_INTERFACE_PARAMETER = "MASTER_TYPE BRAM_CTRL, MEM_SIZE 4096, MEM_WIDTH 32, READ_WRITE_MODE READ_WRITE" *)
     input  logic        bram_en,
     (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_PORT WE" *)
     input  logic [3:0]  bram_we,

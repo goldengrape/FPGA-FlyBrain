@@ -1,0 +1,29 @@
+name: Book manuscript checks
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "book/**"
+      - ".github/workflows/book-checks.yml"
+  pull_request:
+    paths:
+      - "book/**"
+      - ".github/workflows/book-checks.yml"
+
+jobs:
+  book-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.17"
+          enable-cache: true
+      - name: Sync environment
+        run: uv sync --group dev
+      - name: Audit book manuscript and rebuild verification
+        run: |
+          uv run python book/00_admin/scripts/audit_manuscript.py book/05_manuscript/*.md
+          uv run python book/00_admin/scripts/build_merged_md.py
+          uv run python book/00_admin/scripts/build_epub.py

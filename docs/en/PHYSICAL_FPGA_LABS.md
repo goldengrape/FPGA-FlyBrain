@@ -102,13 +102,13 @@ This lab does not connect the board, generate a bitstream, or teach AXI.
 
 The learner identifies:
 
-- K26 SOM and carrier card;
-- J12 12 V power input;
+- K26 SOM and carrier card (verify thermal heatsink and fan are mounted);
+- J12 12 V / 3 A power input (`5.5 mm × 2.5 mm` center-positive DC barrel plug);
 - J4 FTDI USB UART/JTAG;
 - J11 microSD;
 - J10 Ethernet;
 - SW2 SOM-level reset;
-- at least one later I/O/expansion path;
+- at least one later I/O/expansion path (such as `J2` Pmod; observe ESD care and never hot-plug Pmod while powered);
 - carrier revision marking according to the real board and official interface figure.
 
 **Pass evidence:** a completed board inventory recording the actual carrier revision and a correct explanation that SW2 is a SOM reset, not the default FlyBrain local RTL reset.
@@ -174,8 +174,8 @@ The build helper emits the bitstream, utilization report, and timing summary int
 
 The first teaching implementation is frozen as a **PS-clock/reset-driven PL blink proof**:
 
-- the PS is used only as platform infrastructure; Linux/AXI is not introduced;
-- Zynq UltraScale+ MPSoC `pl_clk0` supplies the PL clock, taught as nominal 100 MHz;
+- the PS is used only as platform infrastructure; Linux/AXI is not introduced; `build_lab04_blink.tcl` explicitly disables unused `PSU__USE__M_AXI_GP0/1` master ports (`{0}`) enabled by the KV260 preset so dangling master clocks do not fail `validate_bd_design`;
+- Zynq UltraScale+ MPSoC `pl_clk0` supplies the PL clock, taught as nominal 100 MHz; note that **downloading a `.bit` file to PL over JTAG alone does not initialize PS PLLs**, so `pl_clk0` and `pl_resetn0` require PS boot firmware (KV260 QSPI `bootfw`, `psu_init`, or `LAB-HW-05` PS boot) before physical blinking toggles on the board;
 - PS `pl_resetn0` feeds `proc_sys_reset`;
 - `proc_sys_reset/peripheral_aresetn` is the frozen **design-local active-low reset**;
 - `kv260_blink_core` divides the clock with a counter and drives a visible periodic change on `bank45_gpio[0]`, while the remaining bits keep a marker;
@@ -286,13 +286,13 @@ host reads GPIO2_DATA
 
 The Vivado address is frozen to **0xA0010000**, matching the address region used by AMD/Xilinx's K26 starter-kit `base_gpio_bram` reference for AXI GPIO. Full AXI channel/ordering details remain deferred to Lesson 18/LAB-HW-10.
 
-The Stage-2 deployment sequence deliberately keeps the two execution domains visible:
+The Stage-2 deployment sequence deliberately keeps the two execution domains visible and separates pre-Linux JTAG from Linux DFX loading:
 
 1. PS/Linux is already booted from LAB-HW-05.
-2. On the runtime host, unload an active Kria application firmware if one is present: `sudo xmutil unloadapp`.
-3. On the development host, build and direct-JTAG program the dedicated LAB-HW-06 bitstream.
-4. Without power-cycling the board, run `boards/kv260/runtime/loopback_mmio.py` on the PS/Linux side as root.
-5. The self-checking script writes a fixed vector set, reads the transformed result, and fails on any mismatch.
+2. Bare JTAG `program_bitstream.tcl` is for pre-Linux LAB-HW-03/04 only. When Ubuntu 24.04 is running (LAB-HW-06/07/08/10), package the `.bit` on the development host with `boards/kv260/scripts/package_xmutil_app.py` (`.bit.bin` + `.dtbo` enabling `fpga_full` `resets`, `afi0`, and `clocking0` `pl0_ref` + `shell.json`).
+3. Copy the package to the runtime host and run `install_on_kv260.sh` (which runs `sudo xmutil unloadapp`, refreshes `dfx-mgr.service` if needed, and runs `sudo xmutil loadapp`) without power-cycling the board.
+4. Run `boards/kv260/runtime/loopback_mmio.py` on the PS/Linux side as root.
+5. The self-checking script uses single aligned 32-bit `ctypes.c_uint32.from_buffer` accesses on ARM64 `/dev/mem` (`O_SYNC`, avoiding `struct.pack_into` byte-wise splits), writes the fixed vectors, reads back the results, and fails on any mismatch.
 
 The initial runtime access implementation uses Python `mmap` over `/dev/mem` because it keeps the software side small and exposes the MMIO boundary directly. This fixed-address `/dev/mem` path is the **teaching transport for LAB-HW-06**, not a promise that later MOD-010 software will use `/dev/mem`. The helper does not expose an arbitrary base-address option. If the supported Ubuntu image blocks this MMIO path by policy, that is a transport failure: retain the evidence, keep T-HW-006 blocked, and revise the repository transport later. Learners must not weaken system security merely to force a PASS.
 
@@ -467,6 +467,7 @@ Freeze the AXI CDMA build contract:
 - address width: **64 bits**;
 - DRE disabled; all course source/destination addresses and lengths are naturally aligned;
 - mapped DDR aperture for this first measurement: `HP0_DDR_LOW` only. The physical helper rejects a DMA buffer outside that aperture rather than silently depending on a different address map;
+- runtime writes to the `AXI CDMA` control registers must use single aligned 32-bit `ctypes.c_uint32.from_buffer` accesses (byte-split `struct.pack_into` writes on ARM64 `/dev/mem` trigger `CDMASR=0x00005012` `DMAIntErr` on the `HAS_WSTRB=0` `S_AXI_LITE` slave);
 - routed implementation must pass DRC plus setup/hold timing before bitstream generation.
 
 Freeze the workload:

@@ -102,13 +102,13 @@ KV260 上存在不同层级的 reset。课程必须明确区分：
 
 学生必须能指出：
 
-- K26 SOM 与 carrier card；
-- J12 12 V power input；
+- K26 SOM 与 carrier card（确认散热模组与风扇已安装到位）；
+- J12 12 V / 3 A power input（`5.5 mm × 2.5 mm` 内正外负 DC 圆口插头）；
 - J4 FTDI USB UART/JTAG；
 - J11 microSD；
 - J10 Ethernet；
 - SW2 SOM-level reset；
-- 至少一种后续可用 I/O/expansion path；
+- 至少一种后续可用 I/O/expansion path（如 `J2` Pmod；禁止带电插拔 Pmod，并注意防静电 ESD 操作）；
 - carrier revision 标识位置（以实际板卡/官方图为准）。
 
 **通过证据：** 一张按课程模板完成的 board inventory，记录实际 carrier revision，并能说明 SW2 是 SOM reset、不是默认的 FlyBrain local RTL reset。
@@ -174,8 +174,8 @@ build helper 输出固定目录下的 bitstream、utilization report、timing su
 
 第一版教学实现冻结为 **PS clock/reset 驱动的 PL blink proof**：
 
-- PS 只承担 platform infrastructure，不引入 Linux/AXI；
-- Zynq UltraScale+ MPSoC `pl_clk0` 作为 PL clock，教学口径为 nominal 100 MHz；
+- PS 只承担 platform infrastructure，不引入 Linux/AXI；`build_lab04_blink.tcl` 在应用 KV260 preset 后显式关闭未使用的 `PSU__USE__M_AXI_GP0/1` 端口（`{0}`），以免未接线 AXI 时钟管脚导致 `validate_bd_design` 失败；
+- Zynq UltraScale+ MPSoC `pl_clk0` 作为 PL clock，教学口径为 nominal 100 MHz；须注意：**仅通过 JTAG 将 `.bit` 写入 PL 并不会自动初始化 PS PLL**，`pl_clk0` 与 `pl_resetn0` 仍依赖 PS 启动固件（出厂 QSPI `bootfw`、`psu_init` 或 `LAB-HW-05` Linux 启动）起振并释放复位，否则物理板上看不到 `bank45_gpio[0]` 闪烁；
 - PS `pl_resetn0` 进入 `proc_sys_reset`；
 - `proc_sys_reset/peripheral_aresetn` 是本设计冻结的 **design-local active-low reset**；
 - `kv260_blink_core` 用 counter 分频，在 `bank45_gpio[0]` 产生肉眼可见的周期变化，其余 bits 保持 marker；
@@ -286,13 +286,13 @@ host 从 GPIO2_DATA 读回
 
 Vivado address 冻结为 **0xA0010000**；AMD/Xilinx K26 starter-kit `base_gpio_bram` reference 也把 AXI GPIO 放在这一 address region。完整 AXI channel/ordering 细节继续推迟到 Lesson 18 / LAB-HW-10。
 
-第二阶段 deployment sequence 刻意让两个执行域保持可见：
+第二阶段 deployment sequence 刻意让两个执行域保持可见，并区分 pre-Linux JTAG 与 Linux 运行态 DFX 加载：
 
 1. PS/Linux 已通过 LAB-HW-05 启动；
-2. runtime host 上如果已有 Kria application firmware active，执行 `sudo xmutil unloadapp`；
-3. development host 上 build 并通过 direct JTAG program 专用 LAB-HW-06 bitstream；
-4. **不要 power-cycle**，回到 PS/Linux，以 root 身份运行 `boards/kv260/runtime/loopback_mmio.py`；
-5. self-checking script 对固定 vector 逐个 write/read，任何 mismatch 都 FAIL。
+2. 裸 JTAG `program_bitstream.tcl` 只用于尚未启动 Linux 的 LAB-HW-03/04。在 Ubuntu 24.04 运行态下加载 LAB-HW-06/07/08/10 PL 设计时，请在 development host 用 `boards/kv260/scripts/package_xmutil_app.py` 把 `.bit` 打包为 `.bit.bin` + `.dtbo`（配置 `fpga_full` `resets`、`afi0` 与 `clocking0` `pl0_ref`）+ `shell.json`；
+3. 复制到 runtime host 后执行 `install_on_kv260.sh`（内部按顺序执行 `sudo xmutil unloadapp`、`dfx-mgr.service` 注册与 `sudo xmutil loadapp`），**不要 power-cycle**；
+4. 以 root 身份运行 `boards/kv260/runtime/loopback_mmio.py`；
+5. self-checking script 使用单次 32 位对齐 `ctypes.c_uint32.from_buffer`（避免 ARM64 `/dev/mem` `O_SYNC` 上 `struct.pack_into` 按字节拆写）对固定 vector 逐个 write/read，任何 mismatch 都 FAIL。
 
 runtime access 使用 Python `mmap` 访问固定的 `/dev/mem` MMIO region，因为它让 software side 最小并直接暴露 MMIO boundary。这条 fixed-address path 冻结为 **LAB-HW-06 的教学 transport**，不代表后续 MOD-010 一定继续使用 `/dev/mem`；helper 不开放任意 base address。如果受支持 image 的系统策略阻止这条 MMIO path，应保存 transport failure、保持 T-HW-006 阻塞并在后续仓库修订 transport；**不能为了强行 PASS 去降低系统安全策略**。
 
@@ -467,6 +467,7 @@ PS/Linux
 - address width：**64 bits**；
 - DRE 关闭；课程冻结的 source/destination address 与 length 都自然对齐；
 - 第一版只映射 `HP0_DDR_LOW`；physical helper 如果发现 DMA buffer 不在该 aperture，会明确 FAIL，不偷偷依赖另一套 address map；
+- runtime 写入 `AXI CDMA` 控制寄存器时必须使用单次 32 位对齐 `ctypes.c_uint32.from_buffer`（不能用按字节拆分的 `struct.pack_into`，否则 `HAS_WSTRB=0` 的 `S_AXI_LITE` 从端会触发 `CDMASR=0x00005012` `DMAIntErr`）；
 - routed implementation 在生成 bitstream 前必须通过 DRC、setup 与 hold timing。
 
 冻结 workload：

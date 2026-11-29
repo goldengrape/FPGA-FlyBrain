@@ -16,7 +16,7 @@ module kv260_replay_state_store (
     (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_PORTA RST" *)
     input  logic        a_rst,
     (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_PORTA EN" *)
-    (* X_INTERFACE_PARAMETER = "MEM_SIZE 4096, MEM_WIDTH 32, READ_WRITE_MODE READ_WRITE" *)
+    (* X_INTERFACE_PARAMETER = "MASTER_TYPE BRAM_CTRL, MEM_SIZE 4096, MEM_WIDTH 32, READ_WRITE_MODE READ_WRITE" *)
     input  logic        a_en,
     (* X_INTERFACE_INFO = "xilinx.com:interface:bram:1.0 BRAM_PORTA WE" *)
     input  logic [3:0]  a_we,

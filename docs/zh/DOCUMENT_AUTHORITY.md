@@ -29,7 +29,7 @@ FPGA-FlyBrain 采用 **documentation-first** 工程原则：文档不是代码�
 
 ## 3. 教学文档同样具有高优先级
 
-PROJECT_BIBLE、ROADMAP、LEARNING_PATH、课程 Notebook、Exercise Notebook 和 Glossary 共同决定学习曲线、概念出现顺序与解释方式。
+PROJECT_BIBLE、ROADMAP、LEARNING_PATH、课程 Notebook、Exercise Notebook、Glossary 与项目专著研究母稿（`book/`）共同决定学习曲线、概念出现顺序与解释方式。
 
 教学内容必须忠实翻译正式工程事实，但可以使用明确标注的 teaching simplification。教学简化必须显式写清，例如：teaching artifact、not formal MOD-xxx、overflow outside this lesson contract。
 

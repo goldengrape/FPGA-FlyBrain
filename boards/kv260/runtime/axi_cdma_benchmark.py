@@ -14,13 +14,13 @@ It is not a peak-DDR specification measurement.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import mmap
 import os
 import platform
 import statistics
-import struct
 import time
 from pathlib import Path
 from typing import Any, Protocol
@@ -160,11 +160,22 @@ def scattered_block_order() -> list[int]:
 
 
 def _u32_read(mm: mmap.mmap, offset: int) -> int:
-    return struct.unpack_from("<I", mm, offset)[0]
+    # Single aligned 32-bit access for ARM64 O_SYNC /dev/mem mappings;
+    # byte-wise struct packers can emit 8-bit accesses, which breaks
+    # AXI4-Lite slaves such as axi_cdma (HAS_WSTRB=0) and causes CDMASR=0x5012.
+    reg = ctypes.c_uint32.from_buffer(mm, offset)
+    try:
+        return int(reg.value)
+    finally:
+        del reg
 
 
 def _u32_write(mm: mmap.mmap, offset: int, value: int) -> None:
-    struct.pack_into("<I", mm, offset, value & 0xFFFFFFFF)
+    reg = ctypes.c_uint32.from_buffer(mm, offset)
+    try:
+        reg.value = value & 0xFFFFFFFF
+    finally:
+        del reg
 
 
 class DryRunTransport:
@@ -286,6 +297,11 @@ class PhysicalTransport:
                 offset=0,
             )
 
+            if CDMA_BASE % mmap.PAGESIZE:
+                raise BenchmarkError(
+                    "FROZEN_BASE_NOT_PAGE_ALIGNED",
+                    f"CDMA_BASE=0x{CDMA_BASE:x} pagesize=0x{mmap.PAGESIZE:x}",
+                )
             self._mem_fd = os.open(
                 devmem_device, os.O_RDWR | getattr(os, "O_SYNC", 0)
             )
