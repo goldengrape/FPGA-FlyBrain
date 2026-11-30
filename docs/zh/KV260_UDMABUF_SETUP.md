@@ -7,7 +7,7 @@
 - **学生**：确认课程 runtime image 已经准备好，执行预检后再开始 LAB-HW-10；
 - **课程维护者/教师**：在精确匹配的 KV260 Ubuntu/kernel 上准备 u-dma-buf。内核模块构建不是 LAB-HW-10 的学习目标，不应在 graded run 中临时完成。
 
-当前状态仍是 **authoring candidate**。真实 KV260 + 课程 Ubuntu/kernel 尚未留下 T-HW-010 physical PASS，因此下面的版本与步骤必须在实体板验证后才能升级为 tested baseline。
+LAB-HW-10 已在实体 KV260 revB、Ubuntu 24.04.2 LTS、内核 `6.8.0-1015-xilinx` 与 u-dma-buf 5.5.0 的组合上通过。[MaleCNS 全量重放](../../fullbrain/README.md#physical-kv260-result)使用 208 MiB 缓冲区及 `sync_mode=1` 通过。
 
 ## 1. 冻结的课程 contract
 

@@ -311,3 +311,5 @@ okf/
 当前的 `rtl/learning/` 与 `tb/learning/` 是教学 artifact，不等同于正式 `MOD-003` 等模块已经完成。
 
 中英文文档必须共享同一套 FR/DP/MOD/T/RMD ID；设计含义改变时两种语言同步更新。
+
+[已实现的 MaleCNS 基线](../../fullbrain/README.md)定义已验证配置的 64 位 DDR 镜像和两阶段同步 Q8.8 时间步契约。实测覆盖转换器、定点参考、DDR 神经元和 CSR 数据通路、对齐 MMIO 运行时与脉冲计数读回。突发优化和闭环模块仍待完成。

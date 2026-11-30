@@ -2,7 +2,7 @@
 
 第 9 至 11 章集中讲清了综合时序、SoC 双域架构、片上同步读 BRAM 与外部 DDR/AXI 的核心原理；为了不让繁琐的连线命令和硬件排障清单打断正文阅读，本附录把参考开源仓库中 11 套零基础物理实验（`LAB-HW-00` 至 `LAB-HW-10`）的操作骨架、冻结物理参数以及安全排障规范完整集中在此，供手头备有硬件开发板的读者随时对照查阅。
 
-> **实测状态说明**：本附录中的板级 RTL 源码、XDC 引脚约束、Vivado 块设计脚本、`package_xmutil_app.py` 叠加层打包器及 Python 运行时自检脚本均已包含在 `FPGA-FlyBrain` 仓库 `boards/kv260/` 目录下，不仅通过了开源 EDA 静态/仿真门禁，更已于 **2026-11-29** 在实体 **AMD Kria KV260（revB、`SMK-K26-XCL2G`、`Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`、`Vivado 2026.1`）** 上完成了 **`LAB-HW-00~10` / `T-HW-001~011` 全流程真板实测并全部 PASS**（原始证据归档于 `boards/kv260/evidence/`）。读者在自己开发板上复现时，仍须如实记录自身开发板版本、boot firmware 与产物哈希；正式全脑 `MOD-001~014` 模块则待后续实现。
+> **实测状态说明**：本附录中的板级 RTL 源码、XDC 引脚约束、Vivado 块设计脚本、`package_xmutil_app.py` 叠加层打包器及 Python 运行时自检脚本均已包含在 `FPGA-FlyBrain` 仓库 `boards/kv260/` 目录下，不仅通过了开源 EDA 静态/仿真门禁，更已于 **2026-11-29** 在实体 **AMD Kria KV260（revB、`SMK-K26-XCL2G`、`Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`、`Vivado 2026.1`）** 上完成了 **`LAB-HW-00~10` / `T-HW-001~011` 全流程真板实测并全部 PASS**（原始证据归档于 `boards/kv260/evidence/`）。读者在自己开发板上复现时，仍须如实记录自身开发板版本、boot firmware 与产物哈希。真实全脑基线的实测与复现入口见 A1.6。
 
 ## A1.1 最低硬件准备与接口安全边界
 
@@ -79,3 +79,9 @@
 2. **ARM64 `/dev/mem` 必须使用单次 32 位对齐存储指令（禁止 `struct.pack_into` 拆字节写）**：
    - Python 标准库 `struct.pack_into("<I", mm, off, val)` 在 ARM64 `O_SYNC` 映射上会退化为 4 次 8-bit 字节写入；对于 `HAS_WSTRB=0` 且写入 `BTT`（`0x28`）即启动的 `axi_cdma` 从端，首拍写入的 8-bit 数据会导致控制器以零字节触发并稳定锁死在 `CDMASR=0x00005012`（`DMAIntErr`）。
    - **标准解法**：全部 `boards/kv260/runtime/*mmio*.py` 与 `axi_cdma_benchmark.py` 统一改用 `ctypes.c_uint32.from_buffer(mm, off)` 执行单次 32 位对齐读写（并在 `finally` 中及时 `del reg` 释放缓冲区引用），使未经修改的原始 `flybrain-lab10` 比特流即刻跑出 `CDMASR=0x00001002` 与 `240.08×` 对比基线。
+
+## A1.6 真实全脑镜像的实板验收
+
+全脑基线使用独立的 `flybrain-fullbrain` 固件；构建入口为 `boards/kv260/scripts/build_fullbrain.tcl`。板端通过 `0xA0030000` 访问控制寄存器，神经元状态与连接镜像通过 HP0 端口进出 DDR。先用 1,024 个神经元的真实子图验证控制、访存及差分通路，再为完整镜像提供 208 MiB 的 u-dma-buf 缓冲区。镜像与复现命令见仓库的 `fullbrain/README.md`。
+
+子图首测时，板端已读到控制寄存器签名，但装载突触表时 Python 在 `O_SYNC` DMA 映射的切片复制中触发 `Bus error`。故障栈显示硬件尚未启动。运行时改用对齐的标量访问后，原固件先通过 1,024 神经元子图，再通过全量镜像三个时间步的差分。控制寄存器继续按 32 位访问，镜像及状态区主体按对齐的 64 位字访问。

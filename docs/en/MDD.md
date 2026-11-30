@@ -311,3 +311,5 @@ Current `labs/` and `boards/kv260/` implement the LAB-HW-00~10 teaching/support 
 Current `rtl/learning/` and `tb/learning/` are teaching artifacts and do not declare formal modules such as `MOD-003` complete.
 
 English and Chinese documents share the same FR/DP/MOD/T/RMD IDs. Any design-meaning change must be reflected in both languages.
+
+The [implemented MaleCNS baseline](../../fullbrain/README.md) freezes its 64-bit DDR image and two-phase synchronous Q8.8 tick contract for the validated configuration. Its evidence covers the converter, fixed-point reference, DDR-backed neuron and CSR datapath, aligned MMIO host runtime and spike-count readback. Burst optimization and closed-loop modules remain separate work.

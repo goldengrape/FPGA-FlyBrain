@@ -1,5 +1,7 @@
 # KV260 板级支持层 / KV260 Board-Support Layer
 
+[MaleCNS 全镜像基线](../../fullbrain/README.md#physical-kv260-result)有独立的构建入口和固件包。[存档的实板重放](evidence/malecns-baseline/fullbrain.jsonl)在 KV260 revB 上通过了三个有刺激时间步的逐状态字与逐脉冲编号差分。
+
 [English](README.md) | [返回中文主页](../../README.zh-CN.md)
 
 本目录存放 **AMD Kria KV260 Vision AI Starter Kit** 实体实验路径（Physical Lab Track）所需的板卡专用支持文件。

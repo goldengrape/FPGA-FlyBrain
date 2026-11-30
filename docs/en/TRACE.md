@@ -208,3 +208,5 @@ Change routing:
 - any change to the reference board, carrier-revision policy, or supported physical tool flow;
 - freezing the MaleCNS binary-image schema;
 - any RMD renumbering.
+
+The [physical KV260 evidence](../../fullbrain/README.md#physical-kv260-result) covers the official conversion (RMD-017), the 1,024-neuron subset (RMD-018), the full 166,700-neuron image (RMD-020), and the three-tick numerical check under RMD-021. RMD-019 scaling measurements, sustained stability and performance under RMD-021, and closed-loop validation remain open.

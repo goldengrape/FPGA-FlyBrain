@@ -1,5 +1,7 @@
 # KV260 board-support layer
 
+The [MaleCNS full-image baseline](../../fullbrain/README.md#physical-kv260-result) uses its own build and firmware package. The [archived replay](evidence/malecns-baseline/fullbrain.jsonl) passed three stimulated ticks on KV260 revB with full-state and spike-ID differential checking.
+
 [简体中文](README.zh-CN.md) | [Repository Home](../../README.md)
 
 This directory contains the board-specific support used by the FPGA-FlyBrain Physical Lab track for the **AMD Kria KV260 Vision AI Starter Kit**.

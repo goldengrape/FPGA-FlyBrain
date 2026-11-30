@@ -250,7 +250,7 @@ These are the foundational sources currently used or repeatedly referenced by th
 
 ## Current status
 
-The teaching track now covers **LSN-001~023, their Exercise paths, the Chinese monograph draft (`book/`), and LAB-HW-00~10**, and has passed **real-KV260 physical verification (`LAB-HW-00~10`)** on `2026-11-29` (`ZynqMP KV260 revB`, `SMK-K26-XCL2G`, `Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`, `Vivado 2026.1`). This **completes the teaching curriculum and its physical hardware bring-up**, while **formal scalable production brain modules (`MOD-001~014`) remain unimplemented**.
+The teaching track now covers **LSN-001~023, their Exercise paths, the Chinese monograph draft (`book/`), and LAB-HW-00~10**, and has passed **real-KV260 physical verification (`LAB-HW-00~10`)** on `2026-11-29` (`ZynqMP KV260 revB`, `SMK-K26-XCL2G`, `Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`, `Vivado 2026.1`). This completes the teaching curriculum and its physical hardware bring-up.
 
 Current verification state:
 
@@ -259,7 +259,7 @@ Current verification state:
 - LAB-HW-00~10 notebook/helper/RTL/runtime contracts and book manuscript audits (`book/00_admin/scripts/audit_manuscript.py`) are checked automatically (`pytest`, `check_kv260_rtl_static.sh`);
 - on a real **AMD Kria KV260** (`2026-11-29`), all **LAB-HW-00~10** Vivado 2026.1 builds (positive timing slack), JTAG (`LAB-HW-02~04`), Ubuntu 24.04 DFX overlays via `package_xmutil_app.py` / `xmutil loadapp` (`LAB-HW-06~08, 10`), `ddr_integrity.py` (`64 MiB`), and `axi_cdma_benchmark.py` (`u-dma-buf v5.5.0`, aligned 32-bit `ctypes.c_uint32` MMIO, `~1040 vs ~4.3 MiB/s ≈ 240×`) passed with retained evidence (`boards/kv260/evidence/`). Cloud CI checks contracts only and does not substitute for local hardware runs.
 
-RMD-001~003 remain semantic/numeric prerequisites for the **formal product implementation**. Now that the physical KV260 substrate and teaching track are verified end-to-end, the next major engineering milestone is implementing the formal scalable modules (`MOD-001~014`): the MaleCNS ~166.7K-neuron binary connectome image, scalable time-multiplexed fixed-point LIF array, and DDR-backed sparse synapse prefetch pipeline.
+The [DDR-backed full-brain baseline](fullbrain/README.md) now builds the official MaleCNS v1.0 image with 166,700 neurons and 25,582,938 directed connections. Simulated AXI replay matches the fixed-point Python reference over three stimulated ticks, and the KV260 bitstream meets post-route setup and hold timing. Both the 1,024-neuron subset and the full 166,700-neuron MaleCNS image passed three stimulated ticks on a physical KV260, with every state word and spike ID matching the reference. The baseline uses serialized DDR transactions. Burst throughput remains unmeasured.
 
 ## License
 

@@ -409,3 +409,5 @@ RMD-001、RMD-002、RMD-003 仍是**正式产品实现**进入后续 MOD/RMD 的
 3. 上述教学完成度**不等于**正式 MOD-003~014 产品实现已经完成；
 4. 当前实体优先事项是完整真实 KV260 教师 dry-run：确认 Vivado authoring candidate、冻结 LAB-HW-05 image identity/hash、验证 HW-05→06 与 HW-09→10，特别是 u-dma-buf/HP0 DDR placement 与 LAB-HW-10 AXI CDMA；
 5. 在真实板证据完成前，不把 cloud CI、dry-run 或 generic OSS synthesis 写成 T-HW physical PASS。
+
+[KV260 实板证据](../../fullbrain/README.md#physical-kv260-result)覆盖官方数据转换（RMD-017）、1,024 神经元子图（RMD-018）、166,700 神经元完整镜像（RMD-020），以及 RMD-021 的三个时间步数值核验。RMD-019 分档扩展测量、RMD-021 的持续稳定性及性能和闭环验收仍待完成。

@@ -1,5 +1,9 @@
 # Actual EPUB QA (`EPUB_QA.md`, T14 / S11)
 
+## S09-REV4 构建复核
+
+本版根哈希为 `053a548339f948b7981c14670fee1b2f2dba9bbe4f8462fea5e9fdf748da811f`。审稿 EPUB 为 `249,636` 字节，SHA-256 为 `9eb8900882172c17cfd0ebf76908a0acb105e5fff537220d896ab7b991d7963f`。内部核验通过 24 个 XML 文件、89 条导航链接和 15 幅 SVG。完整 `epubcheck` 与阅读器视觉校样仍待完成。以下为 S09-REV3 的历史记录。
+
 - **正文版本 / 文件路径 / 根哈希**：`fpga-flybrain-zh-CN` (`S09-REV3`) / `book/05_manuscript/`（18 份有序 Markdown，含新增 `APP03_REFERENCES_AND_REPRO.md`，清单见 [`EDITION_CONTENT_MANIFEST.md`](file:///run/media/goldengrape/mobile_disk/code/FPGA-FlyBrain/book/00_admin/EDITION_CONTENT_MANIFEST.md)） / `a4ea5c5b4edff156fff914d0ba1c28f48d96089168fccbd71daa99a6f8a6c518`
 - **环境检测结果（2026-11-26 实测工具链）**：
   - `pandoc`：`NOT_FOUND`

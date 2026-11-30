@@ -1,11 +1,11 @@
 # 《从膜电位到果蝇脑芯片》全书文稿与工程档案索引
 
-本目录将开源项目 `FPGA-FlyBrain` 重构为面向跨学科读者的简体中文非虚构技术专著研究母稿（版本标识 `fpga-flybrain-zh-CN` / `S09-REV3`），并完整留存立项、市场检索、事实主张、结构消融、语言审校与出版前核查文档（全仓库同步审校修订记录见各工程/课程目录）。
+本目录将开源项目 `FPGA-FlyBrain` 重构为面向跨学科读者的简体中文非虚构技术专著研究母稿（版本标识 `fpga-flybrain-zh-CN` / `S09-REV4`），并完整留存立项、市场检索、事实主张、结构消融、语言审校与出版前核查文档（全仓库同步审校修订记录见各工程/课程目录）。
 
-- **冻结书稿根哈希（18 份有序正文章节与附录，含 `APP03`、`15` 幅 SVG 及 `2026-11-29` KV260 真板实测更新）**：`b5e91b0930ef3c546bfc43aa11776007cd718b62ce93850256cacaa8caa97472`
-- **审稿用 EPUB3 电子书**：[`fpga-flybrain-zh-CN.epub`](07_publish/fpga-flybrain-zh-CN.epub)（`248,646` 字节，SHA-256 `3133d865397b89ac66842b5f0056da0d89a6313f0c0021cf59f035bf980a80c2`，`24` 个 XML 解析通过、`87` 条导航链接，由 [`build_epub.py`](00_admin/scripts/build_epub.py) 生成）
-- **审稿用 Markdown 整本合并版**：[`fpga-flybrain-zh-CN.md`](07_publish/fpga-flybrain-zh-CN.md)（`253,625` 字节，SHA-256 `7dbb786bf97d723c7be3284b06657780c42f64737df82417915e86b4b3699b3c`，由 [`build_merged_md.py`](00_admin/scripts/build_merged_md.py) 生成）
-- **当前状态**：`ARTIFACT_STATUS = RESEARCH_DRAFT` ｜ 书稿已同步合入实体 KV260 `LAB-HW-00~10` 真板实测数据与工程陷阱复盘 ｜ `G01`–`G09 = PASS` ｜ `G10 = REWORK`（Amazon KDP 官方暂不支持简体中文，待出版者选定发行通道或衍生语言）｜ `G11 = REWORK`（审稿用 `.epub` 已更新生成并通过内部 `24` XML/`87` 链接/`15` SVG/禁用词与零泄漏自检；当前环境未安装 `epubcheck` 且未做阅读器视觉预览）
+- **冻结书稿根哈希（18 份有序正文章节与附录，含 `APP03`、`15` 幅 SVG 及 `2026-11-29` KV260 真板实测更新）**：`053a548339f948b7981c14670fee1b2f2dba9bbe4f8462fea5e9fdf748da811f`
+- **审稿用 EPUB3 电子书**：[`fpga-flybrain-zh-CN.epub`](07_publish/fpga-flybrain-zh-CN.epub)（`249,636` 字节，SHA-256 `9eb8900882172c17cfd0ebf76908a0acb105e5fff537220d896ab7b991d7963f`，`24` 个 XML 解析通过、`89` 条导航链接，由 [`build_epub.py`](00_admin/scripts/build_epub.py) 生成）
+- **审稿用 Markdown 整本合并版**：[`fpga-flybrain-zh-CN.md`](07_publish/fpga-flybrain-zh-CN.md)（`256,290` 字节，SHA-256 `a86da763d087df1e9b500fa19aaf3981a33ed6f5e4a5d56875a9ee50d4f60542`，由 [`build_merged_md.py`](00_admin/scripts/build_merged_md.py) 生成）
+- **当前状态**：`ARTIFACT_STATUS = RESEARCH_DRAFT` ｜ 书稿已同步 KV260 教学实验、真实 MaleCNS 全脑差分与 DMA 运行时故障复盘 ｜ 此前版本的编辑门结果见审校档案 ｜ `G10 = REWORK`（Amazon KDP 官方暂不支持简体中文，待出版者选定发行通道或衍生语言）｜ `G11 = REWORK`（审稿用 `.epub` 已更新生成并通过内部 `24` XML/`89` 链接/`15` SVG/禁用词与零泄漏自检；当前环境未安装 `epubcheck` 且未做阅读器视觉预览）
 
 ---
 

@@ -250,7 +250,7 @@ documentation-first 规范与全套教学实操已贯通至真板验证：**LAB-
 
 ## 当前状态
 
-课程教学层现已覆盖 **LSN-001~023、对应 Exercise、中文专著研究母稿（`book/`）以及 LAB-HW-00~10**，并已于 **2026-11-29** 在实体 **AMD Kria KV260**（`revB`、`SMK-K26-XCL2G`、`Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`、`Vivado 2026.1`）完成 **`LAB-HW-00~10` 全流程真板实测通过**。这标志着**教学体系与参考板底层硬件通路已全部打通，但尚未开始正式可扩展全脑模块（`MOD-001~014`）的工程实现**。
+课程教学层现已覆盖 **LSN-001~023、对应 Exercise、中文专著研究母稿（`book/`）以及 LAB-HW-00~10**，并已于 **2026-11-29** 在实体 **AMD Kria KV260**（`revB`、`SMK-K26-XCL2G`、`Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`、`Vivado 2026.1`）完成 **`LAB-HW-00~10` 全流程真板实测通过**。教学体系与参考板底层硬件通路已打通。
 
 当前验证状态：
 
@@ -259,7 +259,7 @@ documentation-first 规范与全套教学实操已贯通至真板验证：**LAB-
 - LAB-HW-00~10 的 notebook/helper/RTL/runtime contract 以及书稿一致性审计（`book/00_admin/scripts/audit_manuscript.py`）由自动化测试保护（`pytest`、`check_kv260_rtl_static.sh`）；
 - 在真实 **AMD Kria KV260**（`2026-11-29`）上，已全部实测通过 `LAB-HW-00~10` 的 Vivado 2026.1 比特流构建（正时序余量）、JTAG（`LAB-HW-02~04`）、`package_xmutil_app.py` / `xmutil loadapp` DFX 叠加层加载（`LAB-HW-06~08, 10`）、`ddr_integrity.py`（`64 MiB`）与 `axi_cdma_benchmark.py`（`u-dma-buf v5.5.0` + 32 位对齐 `ctypes.c_uint32` MMIO，连续 `~1040 MiB/s` vs 分散 `~4.3 MiB/s ≈ 240×`），证据留存于 `boards/kv260/evidence/`。云端 CI 仅运行合约检查，不替代实体硬件实测。
 
-RMD-001~003 仍然是**正式产品实现**的语义/数值前置条件。随着教学主干与 KV260 硬件基座全面贯通，下一阶段的重点工程里程碑是落地正式可扩展全脑核心（`MOD-001~014`）：构建约 16.7 万（166.7K）神经元真实 MaleCNS 连接组二进制镜像、可扩展时间复用定点 LIF 神经元阵列，以及面向 DDR 的稀疏突触突发预取流水线。
+[DDR 全脑基线](fullbrain/README.md) 已从官方 MaleCNS v1.0 生成包含 166,700 个神经元及 25,582,938 条有向连接的镜像。AXI 仿真的三个有刺激时间步与定点 Python 参考逐状态字、逐脉冲一致，KV260 bitstream 已通过布局布线和时序检查。真实 MaleCNS 的 1,024 神经元子图和 166,700 神经元全镜像均已在实体 KV260 上完成三个有刺激时间步，逐状态字、逐脉冲 ID 与参考模型一致。当前基线使用串行 DDR 事务，突发吞吐量尚未测量。
 
 ## 许可证
 

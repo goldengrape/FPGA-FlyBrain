@@ -155,4 +155,4 @@ LAB-HW-00~10
   → target-specific implementation/timing/bitstream/program/runtime
 ```
 
-LAB-HW-00 may name an **authoring candidate** Vivado version so the prose and helper scripts remain reproducible. That candidate is **not yet the tested support baseline**. Promotion to supported/tested status requires a complete real-KV260 dry run with retained physical evidence; do not infer compatibility from third-party tutorials.
+Vivado 2026.1 passed the physical KV260 LAB-HW-00~10 track and built the [full MaleCNS baseline](../../fullbrain/README.md) used for the physical differential run.

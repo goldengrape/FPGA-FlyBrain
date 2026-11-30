@@ -53,8 +53,8 @@ PART_NUM_BY_CN = {
 
 BOOK_TITLE = "从膜电位到果蝇脑芯片：跨学科脉冲神经网络与 FPGA 硬件实现工程指南"
 EDITION_ID = "fpga-flybrain-zh-CN"
-REVISION_ID = "S09-REV3"
-BUILD_DATE = "2026-11-26"
+REVISION_ID = "S09-REV4"
+BUILD_DATE = "2026-11-29"
 
 
 def transform_chapter_markdown(raw_text: str, fname: str) -> dict:

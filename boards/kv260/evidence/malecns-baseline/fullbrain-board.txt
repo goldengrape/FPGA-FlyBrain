@@ -1,0 +1,22 @@
+Linux 6.8.0-1015-xilinx aarch64 GNU/Linux
+ZynqMP KV260 revB
+remove from slot 0 returns: 0 (Ok)
+flybrain-fullbrain: Loaded with slot_handle 0
+FPGA_STATE=operating
+PL0_EN_CNT=1
+PL0_RATE=99999999
+AFI0=/sys/bus/platform/drivers/afi-fpga/axi:afi0
+TAINTED=12288
+STATUS=PASS
+phys_addr=0x0000000045800000
+size=218103808
+sync_mode=1
+driver_version=5.5.0
+7ad490ef3fedcd5d54e493b8ea71948c01948b3d453c8cff041e7645517030b2  fullbrain.jsonl
+6deb4f2fa46fbeec8d0bd1955582399c195000f2d55b9b07af5fa0547527e6c8  image/manifest.json
+ce33eed2f202853328b324e5536266298c95494a65c224be81d5f8a28e06b5a7  image/index.bin
+55f4abc4c0add4e0d30b9538a98aeff112bc4a3eb9ec544d1336724ebdf42cf0  image/edges.bin
+875fb2218e0d79bdf0a24568faeb3f62750000a058fa66694dce1651a3490e2a  image/neuron_ids.json
+18d8bbb29e2b3a39a464bc99d227b4210bc01bff0734119babfb9ba7208bf4be  stimulus.json
+e6654e0e65cb07e23dd6e6f53dd9306206e95bbd4f27d2a19ef63a1a1d37f99e  firmware/flybrain-fullbrain.bit.bin
+f8187a156b2a1ee8e8f5e09b28cfffaa87d2e4ecea1efb6b08bbf9880e22a60b  boards/kv260/runtime/fullbrain_mmio.py

@@ -1,5 +1,9 @@
 # Fact Check Report (`FACT_CHECK_REPORT.md`, S09 / `G09`)
 
+## S09-REV4 实板主张增量复核
+
+已核对 166,700 个神经元、25,582,938 条有向连接、三帧脉冲数与 ID，以及 150.624、152.647、324.720 ms 的主机计时。递质符号和权重增益按镜像清单中的模型选择表述。三步结果只覆盖指定刺激下的数值一致性。见 [实板日志与环境摘要](../../boards/kv260/evidence/README.md)。以下既有判定绑定其原稿哈希。
+
 - **对应版本 / 根哈希 / 核查日期**：`fpga-flybrain-zh-CN` (`SOURCE_ORIGINAL`, `S09-REV3`) / `a4ea5c5b4edff156fff914d0ba1c28f48d96089168fccbd71daa99a6f8a6c518` / `2026-11-26`
 - **核查身份与作用边界**：AI Agent 基于本地仓源码真实复算、开源 EDA/Vivado 主机实跑、网页 HTTP 200 原件核验、官方芯片数据手册（`DS987`/`DS986`/`UG1089`）与 *Cell* 论文检索交叉比对形成的事实审查报告；**不能替代法律顾问、硬件实验室实测工程师或学术期刊审稿人签署**。
 - **G09 依赖锁定**：本报告直接绑定上述 `EDITION_CONTENT_MANIFEST` 根哈希 `a4ea5c5b4edff156fff914d0ba1c28f48d96089168fccbd71daa99a6f8a6c518`（`18` 个正文与附录文件，含新增 `APP03_REFERENCES_AND_REPRO.md`）；`S09-REV3` 全仓同步修订已全部经 `gen_review_assets.py`、`audit_manuscript.py`、`edition_manifest.py`、`check_rtl_learning.sh`、`check_kv260_rtl_static.sh` 与 Vivado 5-BD 校验逐项重核锁定。

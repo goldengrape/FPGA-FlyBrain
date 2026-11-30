@@ -2,3 +2,9 @@
 !.gitignore
 !README.md
 !manifest.example.json
+
+!malecns-baseline/
+!malecns-baseline/fullbrain.jsonl
+!malecns-baseline/fullbrain-board.txt
+!malecns-baseline/subset-1k.jsonl
+!malecns-baseline/stimulus.json

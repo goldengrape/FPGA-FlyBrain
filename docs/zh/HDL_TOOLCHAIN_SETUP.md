@@ -155,4 +155,4 @@ LAB-HW-00~10
   → target-specific implementation/timing/bitstream/program/runtime
 ```
 
-LAB-HW-00 可以先指定一个 Vivado **authoring candidate**，用于让教材和 helper script 保持可复现；但这个 candidate **还不是已测试的课程支持 baseline**。只有在真实 KV260 上完成完整 dry run 并留下 physical evidence 后，才能升级为 supported/tested 状态；不要根据第三方教程猜测兼容性。
+Vivado 2026.1 已用于实体 KV260 的 LAB-HW-00~10 全流程，也构建了用于真板差分的 [MaleCNS 全脑基线](../../fullbrain/README.md)。

@@ -409,3 +409,5 @@ At the current revision:
 3. that teaching completeness does **not** mean formal MOD-003~014 product implementation is complete;
 4. the highest-priority physical work is a complete real-KV260 instructor dry run: validate the Vivado authoring candidate, freeze the LAB-HW-05 image identity/hash, verify HW-05→06 and HW-09→10, especially u-dma-buf/HP0 DDR placement and LAB-HW-10 AXI CDMA;
 5. until real-board evidence exists, cloud CI, dry runs, and generic OSS synthesis must not be reported as T-HW physical PASS.
+
+The [physical KV260 evidence](../../fullbrain/README.md#physical-kv260-result) covers the official conversion (RMD-017), the 1,024-neuron subset (RMD-018), the full 166,700-neuron image (RMD-020), and the three-tick numerical check under RMD-021. RMD-019 scaling measurements, sustained stability and performance under RMD-021, and closed-loop validation remain open.

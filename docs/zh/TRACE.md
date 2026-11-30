@@ -208,3 +208,5 @@ DP：PDP1
 - reference board、carrier-revision policy 或支持的 physical tool flow 发生变化时；
 - MaleCNS binary image schema 冻结后；
 - 任意 RMD 编号发生重排时。
+
+[KV260 实板证据](../../fullbrain/README.md#physical-kv260-result)覆盖官方数据转换（RMD-017）、1,024 神经元子图（RMD-018）、166,700 神经元完整镜像（RMD-020），以及 RMD-021 的三个时间步数值核验。RMD-019 分档扩展测量、RMD-021 的持续稳定性及性能和闭环验收仍待完成。

@@ -152,3 +152,5 @@ Oracle：Python fixed-point vectors 或直接构造 expected values。
 - KV260 Physical Lab contract checks：**LAB-HW-00~10 已实现**；CI 检查双语 Notebook structure、冻结的 XDC/board-helper contract、LAB-HW-03/04/06/07/08 open-source RTL behavior、无需 Vivado 即可检查的 Tcl helper contract、LAB-HW-05 image/boot helper、LAB-HW-06 loopback dry-run、LAB-HW-07 BRAM-state checker、LAB-HW-08 fixture/reference/differential checker、LAB-HW-09 DDR integrity dry-run/corruption gate，以及 LAB-HW-10 u-dma-buf prerequisite dry-run、deterministic AXI-CDMA workload dry-run、integrity failure gate 与 measurement-instability gate；CI 不宣称真实 Vivado LAB-HW-08/10 build，也不宣称真实 KV260 T-HW-007~010 physical PASS
 
 FPGA full build 不要求每次 CI 都跑，可按 checkpoint/nightly 处理。实体 KV260 的 `T-HW-*` 还必须遵守 3.2 的 physical-evidence 边界。
+
+[MaleCNS KV260 实板重放](../../fullbrain/README.md#physical-kv260-result)通过 T-015 真实子图差分，完整镜像也按相同的逐状态字和逐脉冲编号规则通过三个有刺激时间步。证据覆盖指定刺激下的数值一致性。T-016 的重复与闭环系统重放仍待完成。

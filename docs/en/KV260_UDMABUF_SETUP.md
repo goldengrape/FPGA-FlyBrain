@@ -7,7 +7,7 @@ This document is for two audiences:
 - **learners** verify that the course runtime image is already prepared and pass the preflight before LAB-HW-10;
 - **course maintainers/instructors** prepare u-dma-buf against the exact KV260 Ubuntu/kernel. Building a kernel module is not a LAB-HW-10 learning objective and must not be improvised during a graded run.
 
-The status is still **authoring candidate**. No real-KV260 T-HW-010 PASS has yet certified this Ubuntu/kernel combination.
+LAB-HW-10 passed on physical KV260 revB with Ubuntu 24.04.2 LTS, kernel `6.8.0-1015-xilinx` and u-dma-buf 5.5.0. The separate [full MaleCNS replay](../../fullbrain/README.md#physical-kv260-result) passed with a 208 MiB buffer and `sync_mode=1`.
 
 ## 1. Frozen course contract
 

@@ -63,8 +63,8 @@ BOOK_SUBTITLE = "跨学科脉冲神经网络与 FPGA 硬件实现工程指南"
 BOOK_AUTHOR = "FPGA-FlyBrain Contributors (Research Edition)"
 BOOK_LANG = "zh-CN"
 EDITION_ID = "fpga-flybrain-zh-CN"
-REVISION_ID = "S09-REV3"
-BUILD_DATE = "2026-11-26"
+REVISION_ID = "S09-REV4"
+BUILD_DATE = "2026-11-29"
 BUILD_MODIFIED = "2026-11-26T16:50:00Z"
 
 ET.register_namespace("", "http://www.w3.org/2000/svg")

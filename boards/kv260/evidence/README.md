@@ -15,3 +15,5 @@ The explicit fields mirror T-HW-011: Git commit, board/revision, development-hos
 Do not change `PASS`/evidence fields to make a failed run look successful. A cloud-CI run is not a substitute for a real KV260 checkpoint.
 
 The template itself is version-controlled; generated evidence is not automatically committed.
+
+The [MaleCNS baseline run](malecns-baseline/fullbrain.jsonl) records three full-image spike frames from the physical KV260. The [board record](malecns-baseline/fullbrain-board.txt) identifies the hardware, DMA mapping, and input and output hashes. The [subset frames](malecns-baseline/subset-1k.jsonl) record the earlier 1,024-neuron gate. Both runs used the same [stimulus](malecns-baseline/stimulus.json) and the differential mode described in the [fullbrain guide](../../../fullbrain/README.md).
