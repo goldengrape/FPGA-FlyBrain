@@ -20,7 +20,7 @@ The RTL exposes a start/configuration port, a backpressure-aware spike stream, a
 
 ## MaleCNS v1.0
 
-Download the body annotations, body neurotransmitters and connectome weights Feather files from the [official release](https://male-cns.janelia.org/download/). Install NumPy and PyArrow, then run:
+Download the body annotations, body neurotransmitters and connectome weights Feather files from the [official release](https://male-cns.janelia.org/download/). Install NumPy and PyArrow (`uv sync --extra malecns`), then run:
 
 ```bash
 python -m fullbrain.malecns data/malecns-v1.0 build/malecns/image

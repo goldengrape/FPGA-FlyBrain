@@ -53,9 +53,9 @@
 | **第 9 章** | `LSN-013`, `LSN-014` (`13_simulation_is_not_chip.ipynb`, `14_what_is_fpga_board.ipynb`) | `LAB-HW-00 ~ 04` | `RMD-011A/012/012A`, `boards/kv260/rtl/{kv260_marker_top,kv260_blink_core}.sv`, `bank45_gpio.xdc` |
 | **第 10 章** | `LSN-015` (`15_host_talks_to_fpga.ipynb`) | `LAB-HW-05 ~ 08` | `RMD-012B/013`, `boards/kv260/rtl/{kv260_loopback_transform,kv260_neuron_state_store,kv260_small_replay_engine}.sv`, `lab08_four_neuron_replay_v1.json` |
 | **第 11 章** | `LSN-016`, `LSN-017`, `LSN-018` (`16..18_*.ipynb`) | `LAB-HW-09 ~ 10` | `RMD-013A/014/014A/015/016`, `boards/kv260/runtime/{ddr_integrity,preflight_udmabuf,axi_cdma_benchmark}.py`, `docs/zh/KV260_UDMABUF_SETUP.md` |
-| **第 12 章** | `LSN-019`, `LSN-020` (`19_what_is_connectome.ipynb`, `20_load_malecns_subset.ipynb`) | — | `RMD-017/018`, `FR7/DP7`, `MOD-011`, `T-014/015` |
-| **第 13 章** | `LSN-021`, `LSN-022`, `LSN-023` (`21..23_*.ipynb`) | — | `RMD-019~028`, `FR8/DP8`, `P-001~008`, `T-016` |
+| **第 12 章** | `LSN-019`, `LSN-020` (`19_what_is_connectome.ipynb`, `20_load_malecns_subset.ipynb`) | — | `RMD-017/018`, `FR7/DP7`, `MOD-011`, `T-014/015`, `fullbrain/{malecns,image,reference}.py` |
+| **第 13 章** | `LSN-021`, `LSN-022`, `LSN-023` (`21..23_*.ipynb`) | — | `RMD-019~028`, `FR8/DP8`, `P-001~008`, `T-016`, `rtl/fullbrain/{flybrain_tick,flybrain_axi_memory}.sv`, `boards/kv260/evidence/malecns-baseline/` |
 | **尾声** | 综合收束 | — | `docs/zh/PROJECT_BIBLE.md` §10–§12, `docs/zh/RMD.md` §4 |
-| **附录一** | — | `LAB-HW-00 ~ 10` 全部汇总 | `docs/zh/KV260_REFERENCE_PLATFORM.md`, `docs/zh/PHYSICAL_FPGA_LABS.md`, `boards/kv260/` |
+| **附录一** | — | `LAB-HW-00 ~ 10` 全部汇总 | `docs/zh/KV260_REFERENCE_PLATFORM.md`, `docs/zh/PHYSICAL_FPGA_LABS.md`, `boards/kv260/`, `boards/kv260/rtl/kv260_fullbrain_control.sv`, `boards/kv260/scripts/build_fullbrain.tcl`, `boards/kv260/runtime/fullbrain_mmio.py` |
 | **附录二** | 全课程总览 | 全实验总览 | `docs/zh/GLOSSARY.md`, `docs/en/GLOSSARY.md`, `docs/zh/TRACE.md` |
 | **附录三** | 外部文献与验证索引 | 环境与校验复现 | 参考文献、MIT/CC-BY 许可清单及核心数值命令核对表 |

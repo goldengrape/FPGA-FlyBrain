@@ -24,10 +24,11 @@
 | 资产对象 | 原始版权 / 发布方 | 适用许可证 | 本书使用范围 |
 |---|---|---|---|
 | **原项目源码、教学 Notebook、硬件脚本与书稿文本** | `FPGA-FlyBrain` contributors (`Copyright (c) 2026`) | **MIT License** | 允许在保留版权声明与 MIT 许可声明前提下使用、修改与重发行；商业出版具体权属由出版者核实 |
-| **MaleCNS 连接组公开数据集** | HHMI Janelia FlyEM / 合作研究组 | **CC-BY** | 仅引用公开发布日期、版本与宏观统计尺度；未在书中嵌入第三方原始配图 |
+| **MaleCNS 连接组公开数据集** | HHMI Janelia FlyEM / 合作研究组 | **CC-BY** | 仅引用公开发布日期、版本、宏观统计尺度以及全脑基线差分中涉及的具体 `bodyId` 脉冲结果；仓库提供离线转换脚本但不随库分发原始 Feather 数据集，书中也未嵌入第三方原始配图 |
 | **FlyWire 细胞类型注释论文摘要统计** | Schlegel et al. / *Nature* (2024) | **Open Access (CC-BY)** | 仅短引公开细胞类型计数，按作者—年份—DOI 规范署名 |
 | **Gerstner 等人《Neuronal Dynamics》与 AMD/Arm 官方手册** | Cambridge University Press / AMD / Arm | 各自版权保留（商业/教学出版物） | 仅作标准科学模型、硬件电气边界与总线概念引证转述，未复制原文段落、配图或表格 |
-| **全书 15 幅内嵌矢量插图（`<svg>`）与整书封面** | 本书项目组 | 同书稿分发范围 | 100% 由程序化绘图生成，无外部商业图库版权依赖 |
+| **全书 15 幅内嵌矢量插图（`<svg>`）** | 本书项目组 | 同书稿分发范围 | 100% 由程序化绘图生成，无外部商业图库版权依赖 |
+| **整书封面图（`fpga-flybrain-zh-CN-cover-v3.jpg`）** | 本书项目组 | 同书稿分发范围 | 项目组专用视觉封面设计稿，无外部商业图库未授权依赖 |
 
 ## A3.3 可复现验证环境与关键数值一键复算清单
 
@@ -40,6 +41,8 @@ cd FPGA-FlyBrain
 git rev-parse HEAD
 uv sync && uv run pytest -q
 ./scripts/check_rtl_learning.sh && ./scripts/check_kv260_rtl_static.sh
+uv run pytest tb/fullbrain -q
+# 注：官方 MaleCNS v1.0 Feather 数据转换与 KV260 实板重放命令另见 fullbrain/README.md
 
 # 2. 复现第 12 章 12.3 节 8 字节载荷 SHA-256 摘要
 python3 -c "import hashlib; print(hashlib.sha256(bytes([19,20,1,0,3,2,7,11])).hexdigest())"

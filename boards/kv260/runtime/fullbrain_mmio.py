@@ -55,6 +55,8 @@ def write_image(words, word_offset, path):
     # ctypes array elements use aligned 64-bit scalar loads and stores instead.
     with path.open("rb") as handle:
         while chunk := handle.read(1024 * 1024):
+            if len(chunk) % 8 != 0:
+                raise ValueError(f"{path}: chunk size {len(chunk)} is not 8-byte aligned")
             for word_offset, (word,) in enumerate(struct.iter_unpack("<Q", chunk), word_offset):
                 words[word_offset] = word
             word_offset += 1

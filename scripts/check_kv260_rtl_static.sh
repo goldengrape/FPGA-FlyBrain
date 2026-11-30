@@ -49,4 +49,20 @@ synth_check kv260_neuron_state_store boards/kv260/rtl/kv260_neuron_state_store.s
 synth_check kv260_replay_state_store boards/kv260/rtl/kv260_replay_state_store.sv
 synth_check kv260_small_replay_engine boards/kv260/rtl/kv260_small_replay_engine.sv
 
-echo "PASS: KV260 teaching RTL static checks completed successfully."
+echo "== Fullbrain RTL static checks =="
+verilator --lint-only -Wall --top-module flybrain_tick \
+  rtl/fullbrain/flybrain_tick.sv rtl/fullbrain/flybrain_axi_memory.sv
+verilator --lint-only -Wall --top-module flybrain_axi_memory \
+  rtl/fullbrain/flybrain_axi_memory.sv
+verilator --lint-only -Wall --top-module kv260_fullbrain_control \
+  boards/kv260/rtl/kv260_fullbrain_control.sv
+verilator --lint-only --timing -Wall -Wno-TIMESCALEMOD \
+  rtl/fullbrain/flybrain_tick.sv rtl/fullbrain/flybrain_axi_memory.sv tb/fullbrain/tick_tb.sv
+verilator --lint-only --timing -Wall -Wno-TIMESCALEMOD \
+  boards/kv260/rtl/kv260_fullbrain_control.sv tb/fullbrain/control_tb.sv
+
+yosys -q -p "read_verilog -sv rtl/fullbrain/flybrain_tick.sv rtl/fullbrain/flybrain_axi_memory.sv; hierarchy -check -top flybrain_tick; proc; opt; check"
+synth_check flybrain_axi_memory rtl/fullbrain/flybrain_axi_memory.sv
+synth_check kv260_fullbrain_control boards/kv260/rtl/kv260_fullbrain_control.sv
+
+echo "PASS: KV260 teaching and fullbrain RTL static checks completed successfully."

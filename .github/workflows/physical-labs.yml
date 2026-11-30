@@ -5,6 +5,9 @@ on:
     paths:
       - "labs/**"
       - "boards/kv260/**"
+      - "fullbrain/**"
+      - "rtl/fullbrain/**"
+      - "tb/fullbrain/**"
       - "docs/en/KV260_UDMABUF_SETUP.md"
       - "docs/zh/KV260_UDMABUF_SETUP.md"
       - "scripts/check_kv260_rtl_static.sh"
@@ -15,6 +18,9 @@ on:
     paths:
       - "labs/**"
       - "boards/kv260/**"
+      - "fullbrain/**"
+      - "rtl/fullbrain/**"
+      - "tb/fullbrain/**"
       - "docs/en/KV260_UDMABUF_SETUP.md"
       - "docs/zh/KV260_UDMABUF_SETUP.md"
       - "scripts/check_kv260_rtl_static.sh"
@@ -43,5 +49,7 @@ jobs:
           sudo apt-get install -y tcl iverilog verilator yosys
       - name: Check Physical Lab notebooks, runtime helpers, and simulations
         run: uv run pytest labs/checks -q
-      - name: Lint and synthesize KV260 teaching RTL
+      - name: Check DDR full-brain packer, runtime, and RTL simulations
+        run: uv run pytest tb/fullbrain -q
+      - name: Lint and synthesize KV260 and fullbrain RTL
         run: bash scripts/check_kv260_rtl_static.sh

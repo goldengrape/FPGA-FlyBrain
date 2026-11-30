@@ -20,16 +20,16 @@
 | 10 | `05_manuscript/CH09.md` | 14974 | `888846a584658d58eff4ac4b778428f8e8e4d09f1cb83292e5e324096a3bb180` |
 | 11 | `05_manuscript/CH10.md` | 14630 | `e98a0509bc108407911d2f345cbe452af57c5c1bd50119e9bf635fa48362094e` |
 | 12 | `05_manuscript/CH11.md` | 15931 | `0ee68a68df1d1d9f3a72da6166fdf8c0886f4c50b48cb46d360a35bfb2e6c5b0` |
-| 13 | `05_manuscript/CH12.md` | 12262 | `ed5f0ee8b1e0649af03528a38e8abde293c950d5103c916b9a1d21a2d6e4ed79` |
-| 14 | `05_manuscript/CH13.md` | 21783 | `868a48b9c53196d31507c275cf05c94b19bd553615a61596654009df0dd8bfc2` |
+| 13 | `05_manuscript/CH12.md` | 13142 | `4eb2e3855dc9b7e3d8d0d5b7963acf03e551b49323eb7ac1e6b86c19985d380b` |
+| 14 | `05_manuscript/CH13.md` | 22751 | `236c36c62b8d863d5e16c82753f4ea6e864b31e126118123eb2cb97188d48053` |
 | 15 | `05_manuscript/14_EPILOGUE.md` | 3507 | `e1a857b5f5a106b2ca1d741606bc7713b6e3f7847231008a15fc98becebfd3a4` |
-| 16 | `05_manuscript/APP01_KV260_LAB_GUIDE.md` | 13222 | `fe224078ac8d0c8f876d2221cee867f6fd117f6504992c0fb3f695915732ab05` |
-| 17 | `05_manuscript/APP02_GLOSSARY_AND_REPO_MAP.md` | 9858 | `92277a2647c921ad7bbdf022a53fdf080cbbac0e8f82395069f5adc67eb71be4` |
-| 18 | `05_manuscript/APP03_REFERENCES_AND_REPRO.md` | 5537 | `64d690fdc41ad919b49aa99db3673998070e6d05441b275c804741f52ee78cd4` |
+| 16 | `05_manuscript/APP01_KV260_LAB_GUIDE.md` | 13969 | `9bc07afff82652018166cdb8351c374f6ebcf4d6eac7ce676e2284e6339bcf0c` |
+| 17 | `05_manuscript/APP02_GLOSSARY_AND_REPO_MAP.md` | 10132 | `f069a484878088ca089a811cc99f8a0376bed2e6be11658c84d419cfea3a183e` |
+| 18 | `05_manuscript/APP03_REFERENCES_AND_REPRO.md` | 5978 | `603837a2d78576ff13ce4358bca8243a9ecbddcc80de5df623e862c79f241f69` |
 
-- **`MANUSCRIPT_SHA256`（G2 规范根哈希）** · `053a548339f948b7981c14670fee1b2f2dba9bbe4f8462fea5e9fdf748da811f`
-- **`SOURCE_MANUSCRIPT_HASH / TARGET_MANUSCRIPT_HASH`** · `053a548339f948b7981c14670fee1b2f2dba9bbe4f8462fea5e9fdf748da811f` / `N/A`
-- **EPUB** · `249,636` 字节，SHA-256 `9eb8900882172c17cfd0ebf76908a0acb105e5fff537220d896ab7b991d7963f`
-- **合并 Markdown** · `256,290` 字节，SHA-256 `a86da763d087df1e9b500fa19aaf3981a33ed6f5e4a5d56875a9ee50d4f60542`
-- **上一导出根哈希** · `b5e91b0930ef3c546bfc43aa11776007cd718b62ce93850256cacaa8caa97472`
-- **本次修订** · 更新序章、尾声、第 12、13 章和附录一的真实 MaleCNS 实板证据。18 份正文与附录已重算清单并重建两种审稿产物。
+- **`MANUSCRIPT_SHA256`（G2 规范根哈希）**：`526dd503f2e67a3c8a86517b9c015a47527417d05a4854913d24a1ad09b97b00`
+- **`SOURCE_MANUSCRIPT_HASH / TARGET_MANUSCRIPT_HASH`**：`526dd503f2e67a3c8a86517b9c015a47527417d05a4854913d24a1ad09b97b00` / `N/A`
+- **EPUB**：`542,103` 字节，SHA-256 `4c84985bd2c5781b26fb83d5e7410ad0ea4b9c12258a370670c9455382794b18`（嵌入 JPEG 复眼封面 `fpga-flybrain-zh-CN-cover-v3.jpg`，`392,452` 字节）
+- **合并 Markdown**：`259,600` 字节，SHA-256 `738324213230a80eb1535d68e23067f677069deab8cce1f61441131691d1daa3`
+- **上一导出根哈希**：`b5e91b0930ef3c546bfc43aa11776007cd718b62ce93850256cacaa8caa97472`
+- **本次修订**：更新序章、尾声、第 12、13 章和附录一至三的真实 MaleCNS 实板证据与审稿润色，优化复眼封面为 JPEG 并同步 EPUB `dcterms:modified` 时间戳；18 份正文与附录已重算清单并重建两种审稿产物。

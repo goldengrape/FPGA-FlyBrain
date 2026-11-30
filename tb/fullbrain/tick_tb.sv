@@ -1,11 +1,11 @@
 module tick_tb #(parameter int WORDS = 1048576);
-    logic clk = 0;
+    logic clk;
     always #5 clk = !clk;
-    logic rst_n = 0, start_valid = 0, start_ready, done, fault;
+    logic rst_n, start_valid, start_ready, done, fault;
     logic [31:0] neuron_count, edge_count, spike_id;
     logic [63:0] state_base, index_base, edge_base;
-    logic signed [15:0] threshold = 256;
-    logic [7:0] refractory_ticks = 2;
+    logic signed [15:0] threshold;
+    logic [7:0] refractory_ticks;
     logic spike_valid, spike_ready;
     logic mem_valid, mem_ready, mem_write, rsp_valid, rsp_error;
     logic [63:0] mem_addr, mem_wdata, rsp_data;
@@ -13,14 +13,16 @@ module tick_tb #(parameter int WORDS = 1048576);
     logic [7:0] m_axi_arlen, m_axi_awlen, m_axi_wstrb;
     logic [2:0] m_axi_arsize, m_axi_awsize;
     logic [1:0] m_axi_arburst, m_axi_awburst, m_axi_rresp, m_axi_bresp;
-    logic m_axi_arvalid, m_axi_arready, m_axi_rvalid = 0, m_axi_rlast = 1, m_axi_rready;
+    logic m_axi_arvalid, m_axi_arready, m_axi_rvalid, m_axi_rlast, m_axi_rready;
     logic m_axi_awvalid, m_axi_awready, m_axi_wvalid, m_axi_wlast, m_axi_wready;
-    logic m_axi_bvalid = 0, m_axi_bready;
+    logic m_axi_bvalid, m_axi_bready;
+    localparam int ADDR_BITS = $clog2(WORDS);
+    logic [ADDR_BITS-1:0] memory_write_word;
     logic [63:0] memory [0:WORDS-1];
-    logic [63:0] address, data;
-    logic have_address = 0, have_data = 0;
-    int unsigned cycle = 0;
-    int ticks, output_file, error_on_read = -1;
+    logic [63:0] data;
+    logic have_address, have_data;
+    int unsigned cycle;
+    int ticks, output_file, error_on_read;
     string input_path, output_path;
 
     flybrain_tick engine (.*);
@@ -39,17 +41,17 @@ module tick_tb #(parameter int WORDS = 1048576);
         if (m_axi_rvalid && m_axi_rready) m_axi_rvalid <= 0;
         if (m_axi_arvalid && m_axi_arready) begin
             if (m_axi_arlen != 0 || m_axi_arsize != 3 || m_axi_arburst != 1 ||
-                m_axi_araddr[2:0] != 0 || (m_axi_araddr >> 3) >= WORDS)
+                m_axi_araddr[2:0] != 0 || (m_axi_araddr >> 3) >= 64'(WORDS))
                 $fatal(1, "invalid AXI read");
-            m_axi_rdata <= memory[m_axi_araddr >> 3];
+            m_axi_rdata <= memory[m_axi_araddr[ADDR_BITS+2:3]];
             m_axi_rresp <= (m_axi_araddr >> 3) == 64'(error_on_read) ? 2 : 0;
             m_axi_rvalid <= 1;
         end
         if (m_axi_awvalid && m_axi_awready) begin
             if (m_axi_awlen != 0 || m_axi_awsize != 3 || m_axi_awburst != 1 ||
-                m_axi_awaddr[2:0] != 0 || (m_axi_awaddr >> 3) >= WORDS)
+                m_axi_awaddr[2:0] != 0 || (m_axi_awaddr >> 3) >= 64'(WORDS))
                 $fatal(1, "invalid AXI write address");
-            address <= m_axi_awaddr;
+            memory_write_word <= m_axi_awaddr[ADDR_BITS+2:3];
             have_address <= 1;
         end
         if (m_axi_wvalid && m_axi_wready) begin
@@ -59,7 +61,7 @@ module tick_tb #(parameter int WORDS = 1048576);
         end
         if (m_axi_bvalid && m_axi_bready) m_axi_bvalid <= 0;
         if (have_address && have_data) begin
-            memory[address >> 3] <= data;
+            memory[memory_write_word] <= data;
             have_address <= 0;
             have_data <= 0;
             m_axi_bvalid <= 1;
@@ -67,6 +69,18 @@ module tick_tb #(parameter int WORDS = 1048576);
     end
 
     initial begin
+        clk = 0;
+        rst_n = 0;
+        start_valid = 0;
+        threshold = 256;
+        refractory_ticks = 2;
+        m_axi_rvalid = 0;
+        m_axi_rlast = 1;
+        m_axi_bvalid = 0;
+        have_address = 0;
+        have_data = 0;
+        cycle = 0;
+        error_on_read = -1;
         if (!$value$plusargs("neurons=%d", neuron_count) ||
             !$value$plusargs("edges=%d", edge_count) ||
             !$value$plusargs("ticks=%d", ticks) ||
@@ -79,7 +93,7 @@ module tick_tb #(parameter int WORDS = 1048576);
         edge_base = index_base * 2;
         $readmemh(input_path, memory);
         output_file = $fopen(output_path, "w");
-        if (!output_file) $fatal(1, "could not open output");
+        if (output_file == 0) $fatal(1, "could not open output");
         repeat (2) @(negedge clk);
         rst_n = 1;
         repeat (ticks) begin

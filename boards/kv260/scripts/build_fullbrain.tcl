@@ -50,7 +50,7 @@ connect_bd_net [get_bd_pins ps/pl_resetn0] [get_bd_pins reset/ext_reset_in]
 connect_bd_net [get_bd_pins reset/peripheral_aresetn] [get_bd_pins {
     control_smc/aresetn data_smc/aresetn bram/s_axi_aresetn engine/rst_n memory/rst_n
 }]
-connect_bd_net [get_bd_pins enable/dout] [get_bd_pins engine/spike_ready]
+connect_bd_net [get_bd_pins enable/dout] [get_bd_pins {engine/spike_ready control/spike_ready}]
 foreach pin {start_valid start_ready done fault spike_valid neuron_count edge_count
              state_base index_base edge_base threshold refractory_ticks} {
     connect_bd_net [get_bd_pins control/$pin] [get_bd_pins engine/$pin]
@@ -75,6 +75,7 @@ if {![string match "*Complete*" [get_property STATUS [get_runs impl_1]]]} {
     error "KV260 fullbrain implementation failed"
 }
 open_run impl_1
+report_drc -file [file join $build_dir drc.rpt]
 report_timing_summary -file [file join $build_dir timing_summary.rpt]
 report_utilization -file [file join $build_dir utilization.rpt]
 foreach check {-setup -hold} {

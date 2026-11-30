@@ -405,9 +405,7 @@ RMD-001, RMD-002, and RMD-003 remain semantic/numeric prerequisites for the **fo
 At the current revision:
 
 1. LSN-001~023 and their Exercise paths are established and continuously checked by Python/RTL CI;
-2. LAB-HW-00~10 have bilingual Notebooks, KV260 board-support/runtime helpers, and CI contract checks;
-3. that teaching completeness does **not** mean formal MOD-003~014 product implementation is complete;
-4. the highest-priority physical work is a complete real-KV260 instructor dry run: validate the Vivado authoring candidate, freeze the LAB-HW-05 image identity/hash, verify HW-05→06 and HW-09→10, especially u-dma-buf/HP0 DDR placement and LAB-HW-10 AXI CDMA;
-5. until real-board evidence exists, cloud CI, dry runs, and generic OSS synthesis must not be reported as T-HW physical PASS.
-
-The [physical KV260 evidence](../../fullbrain/README.md#physical-kv260-result) covers the official conversion (RMD-017), the 1,024-neuron subset (RMD-018), the full 166,700-neuron image (RMD-020), and the three-tick numerical check under RMD-021. RMD-019 scaling measurements, sustained stability and performance under RMD-021, and closed-loop validation remain open.
+2. LAB-HW-00~10 have bilingual Notebooks, KV260 board-support/runtime helpers, and CI contract checks, and all 11 labs passed physical verification on a real `ZynqMP KV260 revB` (`2026-11-29`, `Vivado 2026.1`, `Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`, `u-dma-buf 5.5.0`);
+3. those physical teaching results do **not** mean all scalable `MOD-001~014` production modules are complete;
+4. the [physical KV260 evidence](../../fullbrain/README.md#physical-kv260-result) also passes the serialized DDR-backed MaleCNS baseline, covering official conversion (`RMD-017`), the 1,024-neuron subset (`RMD-018`), the full 166,700-neuron image (`RMD-020`), and three-tick numerical parity under `RMD-021`;
+5. on-chip BRAM/URAM neuron caches, backpressured Spike FIFOs, AXI burst synapse prefetch, `RMD-019` scaling sweeps, sustained `RMD-021` stability/throughput characterization, and closed-loop validation remain open; cloud CI, dry runs, and generic OSS synthesis never substitute for real-KV260 `T-HW` physical evidence.

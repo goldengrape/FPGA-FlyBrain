@@ -8,6 +8,8 @@ Physical Labs target a learner with **zero previous FPGA, embedded-Linux, or ven
 
 See [KV260_REFERENCE_PLATFORM.md](KV260_REFERENCE_PLATFORM.md).
 
+> **Verified physical baseline (`2026-11-29`):** `LAB-HW-00~10` passed on physical `ZynqMP KV260 revB` with **Vivado 2026.1**, `Ubuntu 24.04.2 LTS` (`6.8.0-1015-xilinx`), and `u-dma-buf 5.5.0`. In addition, the standalone serialized DDR [MaleCNS fullbrain baseline](../../fullbrain/README.md#physical-kv260-result) passed 3 stimulated ticks with bit-exact state/spike parity.
+
 ## 1. Relationship between lessons and labs
 
 ```text
@@ -86,7 +88,7 @@ Before LAB-HW-04 freezes the design-local reset source, course material must not
 
 The learner only handles development-host setup:
 
-- use the current **authoring candidate** AMD Vivado version named by the lab;
+- use the **tested support baseline** AMD Vivado version (`2026.1`) named by the lab;
 - install/verify the JTAG cable driver;
 - install/verify the matching KV260 board files / board flow;
 - record OS, Vivado version, and board-file/platform version;
@@ -94,7 +96,7 @@ The learner only handles development-host setup:
 
 This lab does not connect the board, generate a bitstream, or teach AXI.
 
-**Pass evidence:** tool/version/board-definition preflight passes and textual output is saved. A candidate version may be named during authoring so the prose/scripts do not drift, but it becomes the **tested course-support baseline only after a real-KV260 dry run** with retained evidence.
+**Pass evidence:** tool/version/board-definition preflight passes and textual output is saved. Vivado `2026.1` has completed real-KV260 `LAB-HW-00~10` verification with retained evidence; if a future release becomes a new candidate version, it only becomes the tested baseline after a full real-KV260 run with retained evidence.
 
 ### LAB-HW-01 — Board orientation
 

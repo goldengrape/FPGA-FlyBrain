@@ -137,3 +137,19 @@ def test_malecns_v1_full_image(tmp_path):
     assert any(weight for source, item in enumerate(state) if item[2] for _, weight in rows[source])
     actual = simulate(simulator, tmp_path, state, index, edges, 3)
     assert actual == list(expected_frames(state, rows, 3))
+
+
+def test_control_registers_and_spike_backpressure(tmp_path):
+    if not shutil.which("iverilog") or not shutil.which("vvp"):
+        pytest.skip("Icarus Verilog is required")
+    binary = tmp_path / "control.vvp"
+    subprocess.run(
+        [
+            "iverilog", "-g2012", "-s", "control_tb", "-o", binary,
+            ROOT / "boards/kv260/rtl/kv260_fullbrain_control.sv",
+            ROOT / "tb/fullbrain/control_tb.sv",
+        ],
+        check=True,
+    )
+    result = subprocess.run(["vvp", binary], check=True, capture_output=True, text=True)
+    assert "CONTROL_TB PASS" in result.stdout

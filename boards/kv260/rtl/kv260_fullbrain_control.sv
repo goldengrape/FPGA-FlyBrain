@@ -17,7 +17,7 @@ module kv260_fullbrain_control (
     output logic [31:0] bram_rdata,
 
     output logic start_valid,
-    input  logic start_ready, done, fault, spike_valid,
+    input  logic start_ready, done, fault, spike_valid, spike_ready,
     output logic [31:0] neuron_count, edge_count,
     output logic [63:0] state_base, index_base, edge_base,
     output logic signed [15:0] threshold,
@@ -47,7 +47,7 @@ module kv260_fullbrain_control (
             edge_base <= 0;
         end else begin
             if (start_ready) start_valid <= 0;
-            if (spike_valid) spike_count <= spike_count + 1'b1;
+            if (spike_valid && spike_ready) spike_count <= spike_count + 1'b1;
             if (done) begin
                 complete <= 1;
                 failed <= fault;

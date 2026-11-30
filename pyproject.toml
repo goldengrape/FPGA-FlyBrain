@@ -9,6 +9,11 @@ dependencies = [
     "matplotlib",
 ]
 
+[project.optional-dependencies]
+malecns = [
+    "pyarrow",
+]
+
 [dependency-groups]
 dev = [
     "jupyterlab",

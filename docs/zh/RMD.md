@@ -405,9 +405,7 @@ RMD-001、RMD-002、RMD-003 仍是**正式产品实现**进入后续 MOD/RMD 的
 截至当前版本：
 
 1. LSN-001~023 与对应 Exercise 教学路径已建立，并由 Python/RTL CI 持续检查；
-2. LAB-HW-00~10 的双语 Notebook、KV260 board-support/runtime helper 与 CI contract 已建立；
-3. 上述教学完成度**不等于**正式 MOD-003~014 产品实现已经完成；
-4. 当前实体优先事项是完整真实 KV260 教师 dry-run：确认 Vivado authoring candidate、冻结 LAB-HW-05 image identity/hash、验证 HW-05→06 与 HW-09→10，特别是 u-dma-buf/HP0 DDR placement 与 LAB-HW-10 AXI CDMA；
-5. 在真实板证据完成前，不把 cloud CI、dry-run 或 generic OSS synthesis 写成 T-HW physical PASS。
-
-[KV260 实板证据](../../fullbrain/README.md#physical-kv260-result)覆盖官方数据转换（RMD-017）、1,024 神经元子图（RMD-018）、166,700 神经元完整镜像（RMD-020），以及 RMD-021 的三个时间步数值核验。RMD-019 分档扩展测量、RMD-021 的持续稳定性及性能和闭环验收仍待完成。
+2. LAB-HW-00~10 的双语 Notebook、KV260 board-support/runtime helper 与 CI contract 已建立，并已于 `2026-11-29` 在实体 `ZynqMP KV260 revB`（`Vivado 2026.1`、`Ubuntu 24.04.2 LTS` `6.8.0-1015-xilinx`、`u-dma-buf 5.5.0`）全部实测通过；
+3. 上述教学与底层链路通过**不等于**全部可扩展 `MOD-001~014` 生产模块已经完成；
+4. [KV260 实板证据](../../fullbrain/README.md#physical-kv260-result)已另外通过基于串行 DDR 事务的全脑基线，覆盖官方 MaleCNS v1.0 数据转换（RMD-017）、1,024 神经元子图（RMD-018）、166,700 神经元完整镜像（RMD-020），以及 RMD-021 的三个有刺激时间步数值核验；
+5. 片上 BRAM/URAM 状态缓存、带背压 Spike FIFO、AXI 突发突触预取、`RMD-019` 分档扩展测量、`RMD-021` 持续稳定性/吞吐验收及感觉行为闭环验证仍待完成；cloud CI、dry-run 或 generic OSS synthesis 均不能替代实体 KV260 的 `T-HW` 物理证据。

@@ -8,6 +8,8 @@ Physical Lab 面向 **从未接触过 FPGA、嵌入式 Linux 或厂商 FPGA 工�
 
 参考平台见 [KV260_REFERENCE_PLATFORM.md](KV260_REFERENCE_PLATFORM.md)。
 
+> **真板实测基线（`2026-11-29`）**：`LAB-HW-00~10` 已在实体 `ZynqMP KV260 revB`、**Vivado 2026.1**、`Ubuntu 24.04.2 LTS`（`6.8.0-1015-xilinx`）与 `u-dma-buf 5.5.0` 上全流程实测通过。此外，独立的串行 DDR [MaleCNS 全脑基线](../../fullbrain/README.md#physical-kv260-result) 也已完成 3 个有刺激时间步的逐状态字与逐脉冲编号实板差分。
+
 ## 1. Lesson 与 Lab 的关系
 
 ```text
@@ -86,7 +88,7 @@ KV260 上存在不同层级的 reset。课程必须明确区分：
 
 学生只处理 development host：
 
-- 使用本 Lab 指定的当前 AMD Vivado **authoring candidate** 版本；
+- 使用本 Lab 指定的 **已测试支持基线** AMD Vivado 版本（`2026.1`）；
 - 安装/验证 JTAG cable driver；
 - 安装/验证与该版本匹配的 KV260 board files / board flow；
 - 记录 OS、Vivado version、board-file/platform version；
@@ -94,7 +96,7 @@ KV260 上存在不同层级的 reset。课程必须明确区分：
 
 本 Lab 不连接板卡、不生成 bitstream、不学习 AXI。
 
-**通过证据：** tool/version/board-definition preflight 全部通过，并保存文本输出。authoring 阶段可以先指定 candidate version，防止教材/脚本静默漂移；但只有真实 KV260 dry run 留下 evidence 后，才能把它升级为**已测试的课程支持 baseline**。
+**通过证据：** tool/version/board-definition preflight 全部通过，并保存文本输出。`Vivado 2026.1` 已完成 `LAB-HW-00~10` 实体 KV260 全流程验证并留档；后续若引入新的候选版本，同样须在真实 KV260 全流程留下实测 evidence 后，才能升级为新的已测试基线。
 
 ### LAB-HW-01 — Board orientation / 第一次认识 KV260
 

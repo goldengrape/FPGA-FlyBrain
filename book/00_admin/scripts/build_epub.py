@@ -65,7 +65,7 @@ BOOK_LANG = "zh-CN"
 EDITION_ID = "fpga-flybrain-zh-CN"
 REVISION_ID = "S09-REV4"
 BUILD_DATE = "2026-11-29"
-BUILD_MODIFIED = "2026-11-26T16:50:00Z"
+BUILD_MODIFIED = "2026-11-29T17:30:00Z"
 
 ET.register_namespace("", "http://www.w3.org/2000/svg")
 ET.register_namespace("xhtml", "http://www.w3.org/1999/xhtml")
@@ -667,7 +667,7 @@ def build_chapter_doc(path: Path, stem_idx: int) -> ChapterDoc:
     )
 
 
-def build_cover_xhtml() -> bytes:
+def build_cover_xhtml(cover_filename: str = "cover.png") -> bytes:
     content = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{BOOK_LANG}" lang="{BOOK_LANG}">
@@ -678,7 +678,7 @@ def build_cover_xhtml() -> bytes:
 </head>
 <body class="cover-body">
   <section class="cover-page" epub:type="cover" id="cover-root">
-    <img src="../images/cover.png" alt="{BOOK_TITLE}封面" class="cover-img"/>
+    <img src="../images/{cover_filename}" alt="{BOOK_TITLE}封面" class="cover-img"/>
   </section>
 </body>
 </html>
@@ -1221,13 +1221,18 @@ def build_toc_ncx(chapters: list[ChapterDoc], book_uid: str) -> bytes:
     return ncx.encode("utf-8")
 
 
-def build_content_opf(chapters: list[ChapterDoc], book_uid: str) -> bytes:
+def build_content_opf(
+    chapters: list[ChapterDoc],
+    book_uid: str,
+    cover_filename: str = "cover.png",
+    cover_media_type: str = "image/png",
+) -> bytes:
     """Build EPUB 3.0 package document (content.opf)."""
     manifest_items = [
         '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
         '<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>',
         '<item id="css" href="styles/book.css" media-type="text/css"/>',
-        '<item id="cover-image" href="images/cover.png" media-type="image/png" properties="cover-image"/>',
+        f'<item id="cover-image" href="images/{cover_filename}" media-type="{cover_media_type}" properties="cover-image"/>',
         '<item id="cover-page" href="xhtml/cover.xhtml" media-type="application/xhtml+xml"/>',
         '<item id="title-page" href="xhtml/titlepage.xhtml" media-type="application/xhtml+xml"/>',
     ]
@@ -1449,22 +1454,33 @@ def main() -> int:
     _, manuscript_sha256 = compute_manuscript_manifest(book_dir)
     book_uid = f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, f'{EDITION_ID}:{manuscript_sha256}')}"
 
-    cover_png_path = pub_dir / "cover_review.png"
-    cover_bytes = generate_cover_png(cover_png_path)
-    # Cover bytes embedded inside EPUB; remove temporary standalone png if unwanted?
-    # Wait: keeping build purely self-contained inside .epub avoids stray artifacts.
-    cover_png_path.unlink(missing_ok=True)
+    designed_cover_jpg = pub_dir / f"{EDITION_ID}-cover-v3.jpg"
+    designed_cover_png = pub_dir / f"{EDITION_ID}-cover-v3.png"
+    if designed_cover_jpg.is_file():
+        cover_bytes = designed_cover_jpg.read_bytes()
+        cover_filename = "cover.jpg"
+        cover_media_type = "image/jpeg"
+    elif designed_cover_png.is_file():
+        cover_bytes = designed_cover_png.read_bytes()
+        cover_filename = "cover.png"
+        cover_media_type = "image/png"
+    else:
+        cover_png_path = pub_dir / "cover_review.png"
+        cover_bytes = generate_cover_png(cover_png_path)
+        cover_png_path.unlink(missing_ok=True)
+        cover_filename = "cover.png"
+        cover_media_type = "image/png"
 
     chapters: list[ChapterDoc] = []
     for idx, fname in enumerate(ORDERED_MANUSCRIPT_FILES, 1):
         chapters.append(build_chapter_doc(ms_dir / fname, idx))
 
     css_bytes = build_css()
-    cover_xhtml_bytes = build_cover_xhtml()
+    cover_xhtml_bytes = build_cover_xhtml(cover_filename)
     title_xhtml_bytes = build_titlepage_xhtml(manuscript_sha256)
     nav_bytes = build_nav_xhtml(chapters)
     ncx_bytes = build_toc_ncx(chapters, book_uid)
-    opf_bytes = build_content_opf(chapters, book_uid)
+    opf_bytes = build_content_opf(chapters, book_uid, cover_filename, cover_media_type)
 
     container_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -1483,7 +1499,7 @@ def main() -> int:
         zf.writestr("OEBPS/nav.xhtml", nav_bytes, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/toc.ncx", ncx_bytes, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/styles/book.css", css_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/images/cover.png", cover_bytes, compress_type=zipfile.ZIP_DEFLATED)
+        zf.writestr(f"OEBPS/images/{cover_filename}", cover_bytes, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/xhtml/cover.xhtml", cover_xhtml_bytes, compress_type=zipfile.ZIP_DEFLATED)
         zf.writestr("OEBPS/xhtml/titlepage.xhtml", title_xhtml_bytes, compress_type=zipfile.ZIP_DEFLATED)
         for ch in chapters:

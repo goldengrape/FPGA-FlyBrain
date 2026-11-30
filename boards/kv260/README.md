@@ -50,7 +50,7 @@ Two hardware-verified rules govern runtime deployment on KV260 Ubuntu 24.04:
 1. **Use `package_xmutil_app.py` + `xmutil loadapp` for LAB-HW-06/07/08/10** while Linux is running (`program_bitstream.tcl` over bare JTAG is for pre-Linux LAB-HW-03/04; on running Ubuntu 24.04, bare JTAG disrupts `k26-starter-kits` or leaves `pl0_ref` `enable_count=0` and PS-PL isolation closed, while raw configfs writes trigger a kernel BUG in `cma_heap_attach`).
 2. **Use aligned 32-bit `ctypes.c_uint32.from_buffer` MMIO accesses on ARM64 `/dev/mem` (`O_SYNC`)** rather than `struct.pack_into` / `struct.unpack_from` (which can emit byte-wise accesses that break `HAS_WSTRB=0` AXI4-Lite slaves such as `axi_cdma` and cause `CDMASR=0x00005012` `DMAIntErr`).
 
-Cloud CI validates notebook/helper/RTL/runtime/build contracts only and is not a substitute for local Vivado or KV260 hardware runs. Formal brain modules `MOD-001~014` remain unimplemented.
+Cloud CI validates notebook/helper/RTL/runtime/build contracts only and is not a substitute for local Vivado or KV260 hardware runs. The serialized DDR [fullbrain baseline](../../fullbrain/README.md) passes 3-tick numerical parity for MaleCNS v1.0 on KV260, while scalable on-chip/burst/pipelined/closed-loop modules under `MOD-001~014` remain open next-phase work.
 
 ## LAB-HW-00
 
@@ -64,7 +64,7 @@ vivado -mode batch -nojournal \
 
 The script exits non-zero when:
 
-- Vivado does not match the 2026.1 authoring candidate; or
+- Vivado does not match the `2026.1` tested baseline; or
 - no installed board part contains `kv260`.
 
 Cable-driver installation is an OS/vendor setup step. Physical cable operation is first proven by LAB-HW-02 target discovery.

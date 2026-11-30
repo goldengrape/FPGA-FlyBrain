@@ -38,7 +38,7 @@ FlyBrain 核心算法模块与具体开发板解耦。KV260 物理接口命名�
   - **LAB-HW-06/07/08（通过 `xmutil loadapp` DFX 叠加层加载）**：`loopback_mmio.py`（`SAMPLE_COUNT=12`）、`state_bram_mmio.py`（`CHECKED_READS=14`）与 `small_replay_mmio.py`（`OBSERVED_SPIKES=0,1,2,3`，`DIFFERENTIAL=PASS`）全部实板 `PASS`；
   - **LAB-HW-09**：`ddr_integrity.py --physical` 完成 `64 MiB` SHA-256 核验（写 `3271.077 MiB/s`、读 `1825.483 MiB/s`，`INTEGRITY=PASS`）；
   - **LAB-HW-10**：`u-dma-buf v5.5.0`（`4 MiB @ 0x44c00000`，`sync_mode=1`）与 `axi_cdma_benchmark.py --physical`（经 `flybrain-lab10`）通过 `INTEGRITY=PASS` 与两批 `≤10%` 稳定性门禁：连续搬运 `1046.051` / `1044.740 MiB/s`（~239 µs），分散搬运 `4.356` / `4.352 MiB/s`（~57.4 ms），端到端中位数时间比 `240.08×`。
-- **边界声明**：云端 CI 仅验证结构、RTL 静态/仿真与 Python 运行时合约，不替代真实 KV260 硬件实测；正式神经形态模块 `MOD-001~014` 尚未开始实现。
+- **边界声明**：云端 CI 仅验证结构、RTL 静态/仿真与 Python 运行时合约，不替代真实 KV260 硬件实测；基于串行 DDR 事务的 [MaleCNS 全脑基线](../../fullbrain/README.md) 已通过 3 个有刺激时间步真板差分，而面向片上缓存、突发预取与闭环吞吐的可扩展 `MOD-001~014` 模块仍属下一阶段工作。
 
 ## 关键设计约束备忘
 
