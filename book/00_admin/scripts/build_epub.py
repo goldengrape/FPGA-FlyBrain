@@ -1492,18 +1492,27 @@ def main() -> int:
     ET.fromstring(container_xml.decode("utf-8"))
 
     epub_path = pub_dir / f"{EDITION_ID}.epub"
+    zip_time = (2026, 11, 29, 17, 30, 0)
+
+    def _zip_info(filename: str, compress_type: int) -> zipfile.ZipInfo:
+        info = zipfile.ZipInfo(filename, date_time=zip_time)
+        info.compress_type = compress_type
+        info.create_system = 3
+        info.external_attr = 0o644 << 16
+        return info
+
     with zipfile.ZipFile(epub_path, "w") as zf:
-        zf.writestr("mimetype", b"application/epub+zip", compress_type=zipfile.ZIP_STORED)
-        zf.writestr("META-INF/container.xml", container_xml, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/content.opf", opf_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/nav.xhtml", nav_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/toc.ncx", ncx_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/styles/book.css", css_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr(f"OEBPS/images/{cover_filename}", cover_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/xhtml/cover.xhtml", cover_xhtml_bytes, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/xhtml/titlepage.xhtml", title_xhtml_bytes, compress_type=zipfile.ZIP_DEFLATED)
+        zf.writestr(_zip_info("mimetype", zipfile.ZIP_STORED), b"application/epub+zip")
+        zf.writestr(_zip_info("META-INF/container.xml", zipfile.ZIP_DEFLATED), container_xml)
+        zf.writestr(_zip_info("OEBPS/content.opf", zipfile.ZIP_DEFLATED), opf_bytes)
+        zf.writestr(_zip_info("OEBPS/nav.xhtml", zipfile.ZIP_DEFLATED), nav_bytes)
+        zf.writestr(_zip_info("OEBPS/toc.ncx", zipfile.ZIP_DEFLATED), ncx_bytes)
+        zf.writestr(_zip_info("OEBPS/styles/book.css", zipfile.ZIP_DEFLATED), css_bytes)
+        zf.writestr(_zip_info(f"OEBPS/images/{cover_filename}", zipfile.ZIP_DEFLATED), cover_bytes)
+        zf.writestr(_zip_info("OEBPS/xhtml/cover.xhtml", zipfile.ZIP_DEFLATED), cover_xhtml_bytes)
+        zf.writestr(_zip_info("OEBPS/xhtml/titlepage.xhtml", zipfile.ZIP_DEFLATED), title_xhtml_bytes)
         for ch in chapters:
-            zf.writestr(f"OEBPS/{ch.xhtml_name}", ch.xhtml_bytes, compress_type=zipfile.ZIP_DEFLATED)
+            zf.writestr(_zip_info(f"OEBPS/{ch.xhtml_name}", zipfile.ZIP_DEFLATED), ch.xhtml_bytes)
 
     report = verify_epub(epub_path)
     report["manuscript_sha256"] = manuscript_sha256

@@ -1,6 +1,6 @@
 # Chapter Continuity Log (`CONTINUITY_LOG.md`, T10)
 
-- **当前锁定版本 / 根哈希**：`fpga-flybrain-zh-CN` (`S09-REV4`) / `526dd503f2e67a3c8a86517b9c015a47527417d05a4854913d24a1ad09b97b00`
+- **当前锁定版本 / 根哈希**：`fpga-flybrain-zh-CN` (`S09-REV4`) / `59c4f8868c7ecd455ca8767202b791925d10bf7afa557da209c5935193f20cc7`
 
 | 事实或术语 | 当前规范写法 | 首次出现位置 | 其他章节是否一致 | 来源 / 版本 | 处理结论 |
 |---|---|---|---|---|---|

@@ -2,9 +2,9 @@
 
 本目录将开源项目 `FPGA-FlyBrain` 重构为面向跨学科读者的简体中文非虚构技术专著研究母稿（版本标识 `fpga-flybrain-zh-CN` / `S09-REV4`），并完整留存立项、市场检索、事实主张、结构消融、语言审校与出版前核查文档（全仓库同步审校修订记录见各工程/课程目录）。
 
-- **冻结书稿根哈希（18 份有序正文章节与附录，含 `APP03`、`15` 幅 SVG 及 `2026-11-29` KV260 真板实测与全脑基线更新）**：`526dd503f2e67a3c8a86517b9c015a47527417d05a4854913d24a1ad09b97b00`
-- **审稿用 EPUB3 电子书**：[`fpga-flybrain-zh-CN.epub`](07_publish/fpga-flybrain-zh-CN.epub)（`542,103` 字节，SHA-256 `4c84985bd2c5781b26fb83d5e7410ad0ea4b9c12258a370670c9455382794b18`，`24` 个 XML 解析通过、`89` 条导航链接，内嵌 `1024×1536` 复眼版 JPEG 封面 [`fpga-flybrain-zh-CN-cover-v3.jpg`](07_publish/fpga-flybrain-zh-CN-cover-v3.jpg)，由 [`build_epub.py`](00_admin/scripts/build_epub.py) 生成）
-- **审稿用 Markdown 整本合并版**：[`fpga-flybrain-zh-CN.md`](07_publish/fpga-flybrain-zh-CN.md)（`259,600` 字节，SHA-256 `738324213230a80eb1535d68e23067f677069deab8cce1f61441131691d1daa3`，由 [`build_merged_md.py`](00_admin/scripts/build_merged_md.py) 生成）
+- **冻结书稿根哈希（18 份有序正文章节与附录，含 `APP03`、`15` 幅 SVG 及 `2026-11-29` KV260 真板实测与全脑基线更新）**：`59c4f8868c7ecd455ca8767202b791925d10bf7afa557da209c5935193f20cc7`
+- **审稿用 EPUB3 电子书**：[`fpga-flybrain-zh-CN.epub`](07_publish/fpga-flybrain-zh-CN.epub)（`542,231` 字节，SHA-256 `30f9bfbf1cdd683520b3bc21f1aa6ef969624131b60b3267887097f0fcc964c8`，固定 ZIP 时间戳可重复构建，`24` 个 XML 解析通过、`89` 条导航链接，内嵌 `1024×1536` 复眼版 JPEG 封面 [`fpga-flybrain-zh-CN-cover-v3.jpg`](07_publish/fpga-flybrain-zh-CN-cover-v3.jpg)，由 [`build_epub.py`](00_admin/scripts/build_epub.py) 生成）
+- **审稿用 Markdown 整本合并版**：[`fpga-flybrain-zh-CN.md`](07_publish/fpga-flybrain-zh-CN.md)（`259,895` 字节，SHA-256 `fbc8a59ee1dcd87494830ece73cad4dfd395287382274385145bceb4bb64d5a6`，由 [`build_merged_md.py`](00_admin/scripts/build_merged_md.py) 生成）
 - **当前状态**：`ARTIFACT_STATUS = RESEARCH_DRAFT` ｜ 书稿已同步 KV260 教学实验、真实 MaleCNS 全脑差分与 DMA 运行时故障复盘 ｜ 此前版本的编辑门结果见审校档案 ｜ `G10 = REWORK`（Amazon KDP 官方暂不支持简体中文，待出版者选定发行通道或衍生语言）｜ `G11 = REWORK`（审稿用 `.epub` 已更新生成并通过内部 `24` XML/`89` 链接/`15` SVG/禁用词与零泄漏自检；当前环境未安装 `epubcheck` 且未做阅读器视觉预览）
 
 ---
